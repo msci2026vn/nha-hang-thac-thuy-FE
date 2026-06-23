@@ -11,7 +11,7 @@ React 19.2 · react-dom 19.2 · Vite 8.0 · @vitejs/plugin-react 6 · TypeScript
 @tanstack/react-router 1.170 + router-plugin 1.168 + router-cli 1.167 · @tanstack/react-query 5.101 ·
 zustand 5 · better-auth 1.6.20 · react-hook-form 7.80 + @hookform/resolvers 5.4 · zod 4.4 ·
 @microsoft/fetch-event-source 2 · hono 4.12 · tailwindcss 4.3 + @tailwindcss/vite 4.3 ·
-i18next 26.3 + react-i18next 17.0 + i18next-browser-languagedetector 8.2 ·
+i18next 26.3 + react-i18next 17.0 + i18next-browser-languagedetector 8.2 + i18next-resources-to-backend 1.2 ·
 shadcn/ui (new-york) · @biomejs/biome 2.5 · vitest 4.1 + RTL 16 · @playwright/test 1.61.
 
 ## Cây thư mục
@@ -43,19 +43,19 @@ src/
     query-client.ts createQueryClient (defaults: staleTime, no-retry-4xx)
     sse.ts          useServerEvents: reconnect bền (onclose+onerror→backoff jitter cap 30s), fatal 401/403→notifyUnauthorized, status connecting|open|reconnecting|closed; pure nextBackoff/isFatalStatus (+ sse.test.ts)
     rpc.ts          Hono RPC scaffold (placeholder AppType — gắn BE type khi có)
-    i18n.ts         i18next init (vi/en, detector, bundle resources từ public/locales) + default i18n
+    i18n.ts         i18next init (vi/en, detector) — `common` EAGER (bundled), auth/dashboard/errors LAZY per-ns chunk qua resourcesToBackend(import src/locales/{lng}/{ns}.json) + default i18n
     utils.ts        cn()
   components/  ui/ + theme-toggle + language-switcher (vi⇄en)
   stores/      theme-store.ts (zustand persist + useThemeInit; export THEME_KEY — khớp inline FOUC script ở index.html)
   config/      site.ts (name, nav[labelKey])
   types/       i18next.d.ts (type-safe t(): resources/defaultNS từ vi)
-  test/        setup.ts (jest-dom/vitest + ép i18n vi)
-public/locales/{vi,en}/{common,auth,dashboard,errors}.json   bản dịch (nguồn dịch, cũng serve tĩnh /locales)
+  test/        setup.ts (jest-dom/vitest + ép i18n vi + preload mọi ns cho test tất định)
+src/locales/{vi,en}/{common,auth,dashboard,errors}.json   bản dịch (nguồn dịch; lazy code-split per-ns, không còn serve tĩnh /locales)
 scripts/check-boundaries.ts     chặn cross-feature import — resolve path tuyệt đối (bắt alias + relative)
 deploy/nginx.conf               serve SPA + security headers + CSP (script-src sha256 cho inline FOUC; connect-src cho SSE) — tầng host
 index.html                      inline FOUC script (set .dark trước paint, CSP-hashed)
-playwright.config.ts + e2e/     E2E (webServer build+preview, locale vi-VN, mock auth — KHÔNG cần BE)
-.github/workflows/ci.yml        CI: validate+test+build (Node 20/22) → e2e (playwright --with-deps)
+playwright.config.ts + e2e/     E2E (webServer build+preview, locale vi-VN, mock auth — KHÔNG cần BE) — 3 browser: chromium/firefox/webkit
+.github/workflows/ci.yml        CI: validate+test+build (Node 20/22) → e2e (playwright --with-deps chromium firefox webkit, 3 browser)
 ```
 
 ## Demo kết nối BE (§10)
