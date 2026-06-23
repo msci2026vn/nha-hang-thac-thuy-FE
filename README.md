@@ -5,6 +5,43 @@
 FE mẫu tái dùng: **React 19 + Vite 8 + TypeScript** (strict), feature-based, cắm thẳng vào BE
 template (Bun + Hono + Drizzle + Better Auth + Postgres + Dragonfly + BullMQ).
 
+## 🚀 Dùng làm template (copy là chạy)
+
+Mục tiêu: dự án mới chỉ cần **copy → đổi danh tính → nối BE → chạy**.
+
+**1. Lấy code** (không kèm git history của template):
+```bash
+npx degit msci2026vn/mau-demo-fe-vite my-app && cd my-app
+git init && git add -A && git commit -m "chore: init from mau-demo-fe-vite"
+# (hoặc: copy thư mục rồi xoá .git/)
+```
+
+**2. Cài + chạy:**
+```bash
+pnpm install
+cp .env.example .env      # bắt buộc: điền VITE_API_URL, VITE_APP_NAME…
+pnpm dev                  # http://localhost:5173
+```
+
+**3. Đổi danh tính** — phần lớn rebrand chỉ cần đổi `VITE_APP_NAME`:
+
+| Đổi gì | Ở đâu | Ghi chú |
+|---|---|---|
+| **Tên app** (UI brand **+** tab `<title>`) | **`.env`** → `VITE_APP_NAME` | 1 nguồn: chạy vào `site.name` và `<title>` (Vite thay `%VITE_APP_NAME%`) |
+| Tagline · locale mặc định | `src/config/site.ts` | `description` · `defaultLocale` (vào i18n `fallbackLng`) |
+| Backend URL | `.env` → `VITE_API_URL` | |
+| Tên package | `package.json` → `name` | |
+| CI badge | dòng badge ở `README.md` | đổi `msci2026vn/mau-demo-fe-vite` → repo của bạn |
+| Favicon | `public/favicon.svg` | logo placeholder |
+
+> Theme localStorage key đã generic (`ui-theme`) → **khỏi đổi**. Đổi key thì phải regenerate
+> CSP hash (xem mục Deploy).
+
+**4. Nối Backend:** xem mục **Khớp BE** bên dưới.
+**5. Thêm tính năng:** dùng `.claude/skills/` — `new-feature`, `new-route`, `protect-route`,
+`connect-api`, `consume-sse`, `new-form`, `new-component`, `add-store`, `add-i18n`.
+**6. Bỏ phần demo:** xem mục **Gỡ demo** bên dưới.
+
 ## Stack
 TanStack Router (file-based) · TanStack Query v5 · Zustand v5 · Tailwind v4 (CSS-first, OKLCH) +
 shadcn/ui · React Hook Form + Zod · Better Auth client (session cookie) ·
@@ -63,6 +100,26 @@ src/lib/        api-client, auth-client, query-client, rpc, sse, env, utils
 src/stores/     global UI state (zustand)
 ```
 Chi tiết: `.claude/CODE_BASE_MAP.md`. Luật code: `.claude/CLAUDE.md` + `.claude/rules/`.
+
+## Gỡ demo
+
+Template kèm một demo **nối-BE** (health + dashboard + SSE) để minh hoạ. Phần **khung** (auth
+thật, `lib/`, `app/` setup, i18n, `components/ui`) **không hard-import** demo — gỡ trong ~1 phút.
+Mọi file demo có marker `🧪 DEMO` ở đầu (`grep -rn "🧪 DEMO" src`).
+
+1. Xoá code demo:
+   ```bash
+   rm -rf src/features/health src/features/dashboard src/app/routes/dashboard.tsx
+   ```
+2. `src/app/routes/index.tsx` — xoá import `HealthBadge` + 2 block `{/* 🧪 DEMO … */}` (badge + CTA dashboard).
+3. `src/config/site.ts` — xoá entry nav có comment `// 🧪 DEMO` (link `/dashboard`).
+4. `e2e/` — `auth.spec.ts` đăng nhập vào `/dashboard` demo: xoá file (hoặc trỏ sang route bảo vệ
+   của bạn). Trong `smoke.spec.ts` xoá 2 test đụng demo: *"protected /dashboard…"* và *"health badge…"*.
+5. `pnpm validate && pnpm build` → phải xanh.
+
+> Tuỳ chọn: `src/locales/*/dashboard.json` thành **không dùng** (vô hại — lazy, không vào bundle).
+> Muốn xoá hẳn thì xoá file đó **và** bỏ `dashboard` khỏi `I18nResources` + import type trong
+> `src/lib/i18n.ts`. Cần route bảo vệ mới → xem `.claude/skills/protect-route`.
 
 ## Khớp BE (để chạy thật)
 - Auth: Better Auth, session **cookie**, `credentials:'include'`. BE bật **CORS allow-credentials +

@@ -1,3 +1,4 @@
+// 🧪 DEMO FEATURE (features/dashboard) — safe to delete the whole folder. See README "Gỡ demo".
 import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useDashboardSummary } from "../hooks/use-dashboard";

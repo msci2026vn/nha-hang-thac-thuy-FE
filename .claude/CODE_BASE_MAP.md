@@ -26,13 +26,13 @@ src/
     routeTree.gen.ts            TỰ SINH (gitignored) — KHÔNG sửa
     routes/
       __root.tsx                layout: header (...) + Outlet + RouterDevtools + errorComponent/notFoundComponent (app-wide fallback)
-      index.tsx                 trang chủ (public)
+      index.tsx                 trang chủ (public) — hosts 🧪 DEMO HealthBadge + dashboard CTA (fenced, gỡ được)
       login.tsx                 login (public), search param `redirect` (Zod, sanitized → chỉ internal path, chống open-redirect)
-      dashboard.tsx             PROTECTED (beforeLoad getSession) — compose auth + dashboard
+      dashboard.tsx             🧪 DEMO route — PROTECTED (beforeLoad getSession) — compose auth + dashboard
   features/
-    auth/      schemas/login-schema · hooks/use-current-user · components/{login-form,user-menu}
-    health/    api/health-api · hooks/use-health · components/health-badge
-    dashboard/ api/dashboard-api · hooks/use-dashboard · components/{dashboard-summary-card,events-feed}
+    auth/      schemas/login-schema · hooks/use-current-user · components/{login-form,user-menu}  [KHUNG]
+    health/    🧪 DEMO — api/health-api · hooks/use-health · components/health-badge (xoá được, README "Gỡ demo")
+    dashboard/ 🧪 DEMO — api/dashboard-api · hooks/use-dashboard · components/{dashboard-summary-card,events-feed}
   components/
     ui/        shadcn: button input label card badge sonner form
     theme-toggle.tsx
@@ -46,14 +46,15 @@ src/
     i18n.ts         i18next init (vi/en, detector) — `common` EAGER (bundled), auth/dashboard/errors LAZY per-ns chunk qua resourcesToBackend(import src/locales/{lng}/{ns}.json) + default i18n
     utils.ts        cn()
   components/  ui/ + theme-toggle + language-switcher (vi⇄en)
-  stores/      theme-store.ts (zustand persist + useThemeInit; export THEME_KEY — khớp inline FOUC script ở index.html)
-  config/      site.ts (name, nav[labelKey])
+  stores/      theme-store.ts (zustand persist + useThemeInit; export THEME_KEY="ui-theme" generic — khớp inline FOUC ở index.html)
+  config/      site.ts (name=env.VITE_APP_NAME · description · defaultLocale→i18n fallbackLng · nav[labelKey]) — 1 nguồn danh tính
   types/       i18next.d.ts (type-safe t(): resources/defaultNS từ vi)
   test/        setup.ts (jest-dom/vitest + ép i18n vi + preload mọi ns cho test tất định)
 src/locales/{vi,en}/{common,auth,dashboard,errors}.json   bản dịch (nguồn dịch; lazy code-split per-ns, không còn serve tĩnh /locales)
 scripts/check-boundaries.ts     chặn cross-feature import — resolve path tuyệt đối (bắt alias + relative)
 deploy/nginx.conf               serve SPA + security headers + CSP (script-src sha256 cho inline FOUC; connect-src cho SSE) — tầng host
-index.html                      inline FOUC script (set .dark trước paint, CSP-hashed)
+index.html                      <title>%VITE_APP_NAME%</title> (Vite env) + inline FOUC script (key "ui-theme", set .dark trước paint, CSP-hashed)
+ERRORS.md                       known issues / tradeoffs (CI headless, E2E fail-env sandbox…)
 playwright.config.ts + e2e/     E2E (webServer build+preview, locale vi-VN, mock auth — KHÔNG cần BE) — 3 browser: chromium/firefox/webkit
 .github/workflows/ci.yml        CI: validate+test+build (Node 20/22) → e2e (playwright --with-deps chromium firefox webkit, 3 browser)
 ```

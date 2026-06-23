@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { site } from "@/config/site";
+// 🧪 DEMO — live BE health badge; delete this import + its usage with the demo (README "Gỡ demo").
+import { HealthBadge } from "@/features/health/components/health-badge";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -15,9 +17,14 @@ function HomePage() {
   return (
     <div className="space-y-8">
       <section className="space-y-3">
-        <h1 className="font-bold text-3xl tracking-tight">{site.name}</h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="font-bold text-3xl tracking-tight">{site.name}</h1>
+          {/* 🧪 DEMO — live BE status; remove with the demo. */}
+          <HealthBadge />
+        </div>
         <p className="max-w-2xl text-muted-foreground">{t("home.description")}</p>
         <div className="flex flex-wrap gap-3">
+          {/* 🧪 DEMO — CTA to the protected dashboard demo; remove with the demo. */}
           <Button asChild>
             <Link to="/dashboard">{t("home.ctaDashboard")}</Link>
           </Button>

@@ -11,7 +11,6 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { site } from "@/config/site";
 import { UserMenu } from "@/features/auth/components/user-menu";
-import { HealthBadge } from "@/features/health/components/health-badge";
 import { env } from "@/lib/env";
 import type { RouterContext } from "../router";
 
@@ -43,7 +42,6 @@ function RootLayout() {
             ))}
           </nav>
           <div className="flex items-center gap-3">
-            <HealthBadge />
             <LanguageSwitcher />
             <ThemeToggle />
             <UserMenu />

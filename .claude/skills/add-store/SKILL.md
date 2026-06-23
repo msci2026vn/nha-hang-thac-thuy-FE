@@ -22,7 +22,7 @@ interface SidebarState { open: boolean; toggle: () => void }
 export const useSidebarStore = create<SidebarState>()(
   persist(
     (set) => ({ open: true, toggle: () => set((s) => ({ open: !s.open })) }),
-    { name: "mau-demo-sidebar" },
+    { name: "app-sidebar" },
   ),
 );
 ```

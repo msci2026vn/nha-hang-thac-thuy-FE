@@ -2,6 +2,7 @@ import i18n from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import resourcesToBackend from "i18next-resources-to-backend";
 import { initReactI18next } from "react-i18next";
+import { site } from "@/config/site";
 // EAGER: `common` (nav / layout / errors / back-home) ships in the entry so the
 // shared chrome never flashes raw keys before first paint.
 import common_en from "../locales/en/common.json";
@@ -48,7 +49,7 @@ void i18n
     partialBundledLanguages: true, // bundled `common` + backend for the rest
     defaultNS,
     ns: ["common"], // load only `common` at startup; others on demand
-    fallbackLng: "vi",
+    fallbackLng: site.defaultLocale, // app default language (see @/config/site)
     supportedLngs: ["vi", "en"],
     load: "languageOnly",
     interpolation: { escapeValue: false }, // React already escapes

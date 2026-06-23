@@ -9,7 +9,7 @@ const EnvSchema = z.object({
   VITE_API_URL: z.url({
     error: "VITE_API_URL must be a valid URL (e.g. http://localhost:3000)",
   }),
-  VITE_APP_NAME: z.string().min(1).default("Mau Demo"),
+  VITE_APP_NAME: z.string().min(1).default("Mau Demo FE"),
   VITE_ENABLE_DEVTOOLS: z
     .enum(["true", "false"])
     .default("true")

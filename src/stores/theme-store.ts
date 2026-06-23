@@ -6,10 +6,12 @@ export type Theme = "light" | "dark" | "system";
 
 /**
  * localStorage key for the persisted theme — the SINGLE source of truth.
+ * Generic on purpose (not project-branded) so a new project needs no change here.
  * The pre-paint FOUC guard in index.html hardcodes this same literal (it can't
- * import); if you change it here, change it there too.
+ * import); if you change it here, change it there too AND regenerate the CSP
+ * script-src hash in deploy/nginx.conf (see README).
  */
-export const THEME_KEY = "mau-demo-theme";
+export const THEME_KEY = "ui-theme";
 
 interface ThemeState {
   theme: Theme;

@@ -1,3 +1,4 @@
+// 🧪 DEMO FEATURE (features/health) — safe to delete the whole folder. See README "Gỡ demo".
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { useHealth } from "../hooks/use-health";

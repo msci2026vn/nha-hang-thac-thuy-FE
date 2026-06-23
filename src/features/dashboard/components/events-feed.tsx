@@ -1,3 +1,4 @@
+// 🧪 DEMO FEATURE (features/dashboard) — safe to delete the whole folder. See README "Gỡ demo".
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

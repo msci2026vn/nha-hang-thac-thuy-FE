@@ -1,3 +1,6 @@
+// 🧪 DEMO ROUTE — protected-route + dashboard/SSE showcase. Safe to delete this file
+// with features/dashboard (see README "Gỡ demo"). The auth guard pattern itself is
+// documented in .claude/skills/protect-route for your real protected routes.
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useCurrentUser } from "@/features/auth/hooks/use-current-user";

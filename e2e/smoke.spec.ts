@@ -1,11 +1,17 @@
 import { expect, test } from "@playwright/test";
+import { loadEnv } from "vite";
+
+// The tab <title> is single-sourced from VITE_APP_NAME (Vite substitutes
+// %VITE_APP_NAME% in index.html). Read the same value the build used so renaming
+// the app never breaks this assertion.
+const APP_NAME = loadEnv("production", process.cwd(), "VITE_").VITE_APP_NAME || "Mau Demo FE";
 
 // All smoke tests run WITHOUT a backend: health/SSE/data calls fail gracefully,
 // and the protected-route guard treats a failed getSession as "unauthenticated".
 
 test("home renders with the app title", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle(/Mau Demo FE/);
+  await expect(page).toHaveTitle(APP_NAME);
 });
 
 test("navigates home → login", async ({ page }) => {
