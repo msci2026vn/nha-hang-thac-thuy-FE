@@ -1,0 +1,10 @@
+{
+  "notFound": {
+    "title": "404 — Page not found",
+    "description": "The page you're looking for doesn't exist or has moved."
+  },
+  "boundary": {
+    "title": "Something went wrong",
+    "fallback": "An unexpected error occurred. Please try again."
+  }
+}

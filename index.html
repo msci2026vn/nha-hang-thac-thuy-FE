@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // FOUC guard — set the theme class before first paint (avoids a light→dark flash).
+      // The "mau-demo-theme" literal MUST match THEME_KEY in src/stores/theme-store.ts.
+      // CSP: this inline script is allow-listed by sha256 hash in deploy/nginx.conf
+      // (regenerate the hash if you edit this block — see the README).
+      (() => {
+        try {
+          const raw = localStorage.getItem("mau-demo-theme");
+          const theme = raw ? JSON.parse(raw).state.theme : "system";
+          const dark =
+            theme === "dark" ||
+            (theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.classList.toggle("dark", dark);
+        } catch {
+          /* best-effort: theme stays default if storage is unreadable */
+        }
+      })();
+    </script>
+    <title>Mau Demo FE</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

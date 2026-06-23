@@ -1,0 +1,31 @@
+{
+  "nav": { "home": "Trang chủ", "dashboard": "Dashboard" },
+  "theme": { "toggle": "Chuyển giao diện sáng/tối" },
+  "language": { "label": "Ngôn ngữ" },
+  "userMenu": { "login": "Đăng nhập", "logout": "Đăng xuất" },
+  "health": {
+    "checking": "BE: đang kiểm tra…",
+    "disconnected": "BE: mất kết nối",
+    "ok": "BE: OK"
+  },
+  "backHome": "← Về trang chủ",
+  "home": {
+    "description": "FE mẫu React 19 + Vite — cắm thẳng BE Bun + Hono + Better Auth.",
+    "ctaDashboard": "Vào Dashboard (protected)",
+    "ctaLogin": "Đăng nhập",
+    "stack": {
+      "router": { "title": "TanStack Router", "desc": "File-based, type-safe, search param Zod." },
+      "query": {
+        "title": "TanStack Query v5",
+        "desc": "Server state, query key factory, queryOptions."
+      },
+      "auth": { "title": "Better Auth", "desc": "Session cookie, credentials:'include'." },
+      "sse": { "title": "SSE", "desc": "fetch-event-source + refetch bù (at-most-once)." },
+      "styling": {
+        "title": "Tailwind v4 + shadcn",
+        "desc": "CSS-first OKLCH, sở hữu code component."
+      },
+      "forms": { "title": "RHF + Zod", "desc": "Form type-safe, validate bằng Zod." }
+    }
+  }
+}

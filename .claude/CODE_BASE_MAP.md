@@ -1,0 +1,81 @@
+# CODE_BASE_MAP.md
+
+> Bản đồ codebase — nạp vào context đầu phiên (hook `session-start`). **Cập nhật sau mỗi feature.**
+
+## Tổng quan
+FE mẫu React 19 + Vite 8 (SPA, no SSR), feature-based, cắm thẳng BE Bun + Hono + Better Auth
+ở `localhost:3000`. Template phải `pnpm build`/`dev` chạy được **kể cả khi chưa có BE**.
+
+## Phiên bản (đã verify từ registry khi tạo)
+React 19.2 · react-dom 19.2 · Vite 8.0 · @vitejs/plugin-react 6 · TypeScript 6 · pnpm 9.15 ·
+@tanstack/react-router 1.170 + router-plugin 1.168 + router-cli 1.167 · @tanstack/react-query 5.101 ·
+zustand 5 · better-auth 1.6.20 · react-hook-form 7.80 + @hookform/resolvers 5.4 · zod 4.4 ·
+@microsoft/fetch-event-source 2 · hono 4.12 · tailwindcss 4.3 + @tailwindcss/vite 4.3 ·
+i18next 26.3 + react-i18next 17.0 + i18next-browser-languagedetector 8.2 ·
+shadcn/ui (new-york) · @biomejs/biome 2.5 · vitest 4.1 + RTL 16 · @playwright/test 1.61.
+
+## Cây thư mục
+```
+src/
+  main.tsx                      entry → AppProvider
+  index.css                     Tailwind v4 + tokens OKLCH (@theme inline) + shadcn new-york
+  vite-env.d.ts
+  app/
+    provider.tsx                QueryClientProvider + RouterProvider + Toaster + devtools + theme init + 401 handler
+    router.tsx                  createAppRouter, RouterContext = { queryClient }, Register
+    routeTree.gen.ts            TỰ SINH (gitignored) — KHÔNG sửa
+    routes/
+      __root.tsx                layout: header (...) + Outlet + RouterDevtools + errorComponent/notFoundComponent (app-wide fallback)
+      index.tsx                 trang chủ (public)
+      login.tsx                 login (public), search param `redirect` (Zod, sanitized → chỉ internal path, chống open-redirect)
+      dashboard.tsx             PROTECTED (beforeLoad getSession) — compose auth + dashboard
+  features/
+    auth/      schemas/login-schema · hooks/use-current-user · components/{login-form,user-menu}
+    health/    api/health-api · hooks/use-health · components/health-badge
+    dashboard/ api/dashboard-api · hooks/use-dashboard · components/{dashboard-summary-card,events-feed}
+  components/
+    ui/        shadcn: button input label card badge sonner form
+    theme-toggle.tsx
+  lib/
+    env.ts          validate import.meta.env (Zod) → export `env`
+    api-client.ts   fetch wrapper, credentials:'include', ApiError, 401→/login, 503→backoff; notifyUnauthorized() (+ api-client.test.ts)
+    auth-client.ts  Better Auth client (createAuthClient), signIn/Up/Out, useSession, getSession
+    query-client.ts createQueryClient (defaults: staleTime, no-retry-4xx)
+    sse.ts          useServerEvents: reconnect bền (onclose+onerror→backoff jitter cap 30s), fatal 401/403→notifyUnauthorized, status connecting|open|reconnecting|closed; pure nextBackoff/isFatalStatus (+ sse.test.ts)
+    rpc.ts          Hono RPC scaffold (placeholder AppType — gắn BE type khi có)
+    i18n.ts         i18next init (vi/en, detector, bundle resources từ public/locales) + default i18n
+    utils.ts        cn()
+  components/  ui/ + theme-toggle + language-switcher (vi⇄en)
+  stores/      theme-store.ts (zustand persist + useThemeInit; export THEME_KEY — khớp inline FOUC script ở index.html)
+  config/      site.ts (name, nav[labelKey])
+  types/       i18next.d.ts (type-safe t(): resources/defaultNS từ vi)
+  test/        setup.ts (jest-dom/vitest + ép i18n vi)
+public/locales/{vi,en}/{common,auth,dashboard,errors}.json   bản dịch (nguồn dịch, cũng serve tĩnh /locales)
+scripts/check-boundaries.ts     chặn cross-feature import — resolve path tuyệt đối (bắt alias + relative)
+deploy/nginx.conf               serve SPA + security headers + CSP (script-src sha256 cho inline FOUC; connect-src cho SSE) — tầng host
+index.html                      inline FOUC script (set .dark trước paint, CSP-hashed)
+playwright.config.ts + e2e/     E2E (webServer build+preview, locale vi-VN, mock auth — KHÔNG cần BE)
+.github/workflows/ci.yml        CI: validate+test+build (Node 20/22) → e2e (playwright --with-deps)
+```
+
+## Demo kết nối BE (§10)
+- Login (Better Auth) · 1 protected route `/dashboard` (chưa auth → `/login`) ·
+  SSE consumer (`EventsFeed`) + refetch-bù · Health badge (`/health`).
+
+## Quyết định tự quyết (mặc định hợp lý — ghi để minh bạch)
+1. **Routes ở `src/app/routes/`** (đúng §4) thay vì mặc định `src/routes` của TanStack → cấu hình
+   `tsr.config.json` + plugin theo path này.
+2. **`routeTree.gen.ts` gitignored + auto-gen** (`tsr generate` trong `build`/`typecheck`/`dev`)
+   thay vì commit file sinh.
+3. **pnpm pin 9.15.9**: môi trường Node 20.20; pnpm 10+ cần Node ≥ 22.13. `engines.node ≥ 20.19`.
+4. **TS 6**: bỏ `baseUrl` (deprecated), `paths` resolve tương đối tsconfig; bỏ `composite`
+   (dùng `tsc -p`, tránh lỗi declaration-portability với type nội bộ better-auth).
+5. **Biome 2.5**: bật `css.parser.tailwindDirectives`; `linter.rules.recommended` mặc định true
+   nên không khai (tránh deprecation).
+6. **sonner** viết lại dùng `@/stores/theme-store` (gỡ `next-themes` shadcn mặc định).
+7. **Type-sync**: core độc lập BE (apiClient + Better Auth); Hono RPC là scaffold optional.
+8. **Theme**: zustand `theme-store` (light/dark/system) + `.dark` trên `<html>`.
+
+## Lệnh
+`pnpm dev` (vite) · `pnpm build` · `pnpm validate` (typecheck+biome+boundaries) · `pnpm test` ·
+`pnpm generate:routes`.

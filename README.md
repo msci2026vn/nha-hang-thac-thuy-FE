@@ -1,0 +1,100 @@
+# mau-demo-fe-vite
+
+<!-- Thay <owner>/<repo> bằng repo GitHub thật để badge CI hoạt động. -->
+[![CI](https://github.com/<owner>/<repo>/actions/workflows/ci.yml/badge.svg)](https://github.com/<owner>/<repo>/actions/workflows/ci.yml)
+
+FE mẫu tái dùng: **React 19 + Vite 8 + TypeScript** (strict), feature-based, cắm thẳng vào BE
+template (Bun + Hono + Drizzle + Better Auth + Postgres + Dragonfly + BullMQ).
+
+## Stack
+TanStack Router (file-based) · TanStack Query v5 · Zustand v5 · Tailwind v4 (CSS-first, OKLCH) +
+shadcn/ui · React Hook Form + Zod · Better Auth client (session cookie) ·
+`@microsoft/fetch-event-source` (SSE) · **i18next + react-i18next** (vi/en) · Hono RPC (optional) ·
+Biome · Vitest + RTL · **Playwright (E2E)** · **GitHub Actions CI**.
+
+## Yêu cầu
+- Node ≥ 20.19 (Vite 8). Dùng Node ≥ 22.13 nếu muốn pnpm 10+.
+- pnpm 9 (`packageManager` đã pin 9.15.9).
+
+## Bắt đầu
+```bash
+pnpm install
+cp .env.example .env      # chỉnh VITE_API_URL nếu BE không ở localhost:3000
+pnpm dev                  # http://localhost:5173
+```
+
+## Lệnh
+| Lệnh | Việc |
+|---|---|
+| `pnpm dev` | Vite dev server |
+| `pnpm build` | `tsr generate` + typecheck + build production |
+| `pnpm preview` | Xem bản build |
+| `pnpm validate` | **typecheck + biome + boundaries** (phải exit 0) |
+| `pnpm test` / `pnpm test:e2e` | Vitest (unit) / Playwright (E2E) |
+| `pnpm lint` / `pnpm format` | Biome |
+| `pnpm generate:routes` | Sinh `src/app/routeTree.gen.ts` |
+
+## i18n (i18next + react-i18next)
+- Ngôn ngữ: **vi** (gốc, `fallbackLng`) + **en** (song song đầy đủ). Đổi qua nút ngôn ngữ ở header,
+  lưu vào `localStorage` (detector). Khóa `t()` **type-safe** (augmentation từ `vi` resources).
+- File dịch: `public/locales/{vi,en}/{common,auth,dashboard,errors}.json`. Bundle khi build
+  (đồng thời serve tĩnh ở `/locales/...`). Thêm key → sửa **cả vi lẫn en**.
+
+## E2E (Playwright) — chạy KHÔNG cần BE
+- `pnpm test:e2e` (hoặc `pnpm exec playwright test`). `playwright.config.ts` tự `build` + `preview`
+  (baseURL `http://localhost:4173`), locale `vi-VN`. Auth được **mock** qua `page.route('**/api/auth/**')`.
+- Lần đầu cần cài browser + system libs: `pnpm exec playwright install --with-deps chromium`
+  (CI làm tự động; máy WSL/sandbox thiếu lib như `libnspr4` thì cần `sudo` cho bước `--with-deps`).
+
+## CI (GitHub Actions — `.github/workflows/ci.yml`)
+- Job `validate-test-build` chạy **matrix Node 20 & 22**: `install --frozen-lockfile` → `validate` →
+  `test` → `build`. pnpm lấy từ field `packageManager` (9.15.9). Job `e2e` (sau build) cài
+  `--with-deps chromium` rồi chạy Playwright; upload report khi fail.
+
+## Cấu trúc
+```
+src/app/        providers, router, routes (file-based), layout — tầng compose
+src/features/   mỗi feature tự chứa (api, components, hooks, schemas) — KHÔNG import chéo
+src/components/ ui/ (shadcn) + dùng chung
+src/lib/        api-client, auth-client, query-client, rpc, sse, env, utils
+src/stores/     global UI state (zustand)
+```
+Chi tiết: `.claude/CODE_BASE_MAP.md`. Luật code: `.claude/CLAUDE.md` + `.claude/rules/`.
+
+## Khớp BE (để chạy thật)
+- Auth: Better Auth, session **cookie**, `credentials:'include'`. BE bật **CORS allow-credentials +
+  origin = URL FE** (vd `http://localhost:5173`) + `trustedOrigins`.
+- 401 → đá `/login`; 503 + `Retry-After` → backoff.
+- SSE `GET /api/events` (kênh `sse:user:{id}`, at-most-once) → FE reconnect + refetch bù.
+- Health `GET /health` → `{"ok":true}`.
+- Type-sync: gắn `AppType` của BE vào `src/lib/rpc.ts` (Hono RPC) khi sẵn sàng.
+
+## Deploy (nginx + security headers) — tầng HOST, KHÔNG nằm trong build
+
+Mẫu ở [`deploy/nginx.conf`](deploy/nginx.conf): serve SPA (`try_files … /index.html`),
+gzip, cache asset hash dài hạn, chặn dotfiles, `/healthz` cho container, + **security
+headers**. CSP/headers là cấu hình **web server/reverse proxy**, không phải Vite build.
+
+Headers đã set: `Content-Security-Policy`, `X-Content-Type-Options: nosniff`,
+`Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`
+(+ `frame-ancestors 'none'`), `Permissions-Policy` (khoá camera/mic/geo/topics),
+`Strict-Transport-Security` (**commented — chỉ bật khi đã có HTTPS**).
+
+**Phải chỉnh khi deploy:**
+- **`connect-src`** trong CSP: đổi `https://api.example.com` → đúng origin của
+  `VITE_API_URL`. Thiếu/sai → `fetch` và **SSE `/api/events` bị CSP chặn**.
+- **CSP cho inline script (chống FOUC):** `index.html` có 1 inline `<script>` set theme
+  trước paint. CSP **không** dùng `'unsafe-inline'` cho script — script này được allow-list
+  bằng **sha256 hash** trong `deploy/nginx.conf` (`script-src 'sha256-…'`). **Sửa script đó
+  thì phải regenerate hash** (build rồi hash đúng nội dung dist):
+  ```bash
+  pnpm build
+  node -e 'const fs=require("fs"),c=require("crypto");const m=fs.readFileSync("dist/index.html","utf8").match(/<script>([\s\S]*?)<\/script>/);console.log("sha256-"+c.createHash("sha256").update(m[1]).digest("base64"))'
+  # → dán vào script-src trong deploy/nginx.conf
+  ```
+- `style-src 'unsafe-inline'`: cần cho inline style attribute (sonner đặt CSS custom props);
+  Tailwind v4 xuất CSS ra file ngoài nên stylesheet vẫn là `'self'`.
+
+## Quy ước
+File ≤ 300 dòng (component ≤ 200) · no `any`/`@ts-ignore` · validate input bằng Zod · env qua
+`@/lib/env` · không cross-feature import · không barrel file lớn · **không tự commit/push**.

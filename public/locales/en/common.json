@@ -1,0 +1,31 @@
+{
+  "nav": { "home": "Home", "dashboard": "Dashboard" },
+  "theme": { "toggle": "Toggle light/dark theme" },
+  "language": { "label": "Language" },
+  "userMenu": { "login": "Sign in", "logout": "Sign out" },
+  "health": {
+    "checking": "BE: checking…",
+    "disconnected": "BE: disconnected",
+    "ok": "BE: OK"
+  },
+  "backHome": "← Back to home",
+  "home": {
+    "description": "React 19 + Vite starter — wires straight into a Bun + Hono + Better Auth backend.",
+    "ctaDashboard": "Go to Dashboard (protected)",
+    "ctaLogin": "Sign in",
+    "stack": {
+      "router": { "title": "TanStack Router", "desc": "File-based, type-safe, Zod search params." },
+      "query": {
+        "title": "TanStack Query v5",
+        "desc": "Server state, query key factory, queryOptions."
+      },
+      "auth": { "title": "Better Auth", "desc": "Session cookie, credentials:'include'." },
+      "sse": { "title": "SSE", "desc": "fetch-event-source + catch-up refetch (at-most-once)." },
+      "styling": {
+        "title": "Tailwind v4 + shadcn",
+        "desc": "CSS-first OKLCH, you own the components."
+      },
+      "forms": { "title": "RHF + Zod", "desc": "Type-safe forms, validated with Zod." }
+    }
+  }
+}
