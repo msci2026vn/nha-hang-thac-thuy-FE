@@ -1,7 +1,6 @@
 # mau-demo-fe-vite
 
-<!-- Thay <owner>/<repo> bằng repo GitHub thật để badge CI hoạt động. -->
-[![CI](https://github.com/<owner>/<repo>/actions/workflows/ci.yml/badge.svg)](https://github.com/<owner>/<repo>/actions/workflows/ci.yml)
+[![CI](https://github.com/msci2026vn/mau-demo-fe-vite/actions/workflows/ci.yml/badge.svg)](https://github.com/msci2026vn/mau-demo-fe-vite/actions/workflows/ci.yml)
 
 FE mẫu tái dùng: **React 19 + Vite 8 + TypeScript** (strict), feature-based, cắm thẳng vào BE
 template (Bun + Hono + Drizzle + Better Auth + Postgres + Dragonfly + BullMQ).
@@ -37,19 +36,23 @@ pnpm dev                  # http://localhost:5173
 ## i18n (i18next + react-i18next)
 - Ngôn ngữ: **vi** (gốc, `fallbackLng`) + **en** (song song đầy đủ). Đổi qua nút ngôn ngữ ở header,
   lưu vào `localStorage` (detector). Khóa `t()` **type-safe** (augmentation từ `vi` resources).
-- File dịch: `public/locales/{vi,en}/{common,auth,dashboard,errors}.json`. Bundle khi build
-  (đồng thời serve tĩnh ở `/locales/...`). Thêm key → sửa **cả vi lẫn en**.
+- File dịch: `src/locales/{vi,en}/{common,auth,dashboard,errors}.json`. Thêm key → sửa **cả vi lẫn en**.
+- **Lazy-load theo namespace** (`i18next-resources-to-backend` + dynamic `import()`): chỉ `common`
+  (nav/layout/error) **eager** trong entry để không nháy UI chung; `auth`/`dashboard`/`errors` tách
+  thành **chunk riêng**, chỉ tải khi route cần. `t()` vẫn **type-safe** (augmentation compile-time,
+  không ảnh hưởng runtime lazy).
 
 ## E2E (Playwright) — chạy KHÔNG cần BE
 - `pnpm test:e2e` (hoặc `pnpm exec playwright test`). `playwright.config.ts` tự `build` + `preview`
   (baseURL `http://localhost:4173`), locale `vi-VN`. Auth được **mock** qua `page.route('**/api/auth/**')`.
-- Lần đầu cần cài browser + system libs: `pnpm exec playwright install --with-deps chromium`
+- Chạy trên **3 browser**: `chromium` · `firefox` · `webkit` (mỗi spec × 3).
+- Lần đầu cần cài browser + system libs: `pnpm exec playwright install --with-deps chromium firefox webkit`
   (CI làm tự động; máy WSL/sandbox thiếu lib như `libnspr4` thì cần `sudo` cho bước `--with-deps`).
 
 ## CI (GitHub Actions — `.github/workflows/ci.yml`)
 - Job `validate-test-build` chạy **matrix Node 20 & 22**: `install --frozen-lockfile` → `validate` →
   `test` → `build`. pnpm lấy từ field `packageManager` (9.15.9). Job `e2e` (sau build) cài
-  `--with-deps chromium` rồi chạy Playwright; upload report khi fail.
+  `--with-deps chromium firefox webkit` rồi chạy Playwright trên **3 browser**; upload report khi fail.
 
 ## Cấu trúc
 ```

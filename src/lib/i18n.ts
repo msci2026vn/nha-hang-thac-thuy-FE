@@ -1,42 +1,53 @@
 import i18n from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
+import resourcesToBackend from "i18next-resources-to-backend";
 import { initReactI18next } from "react-i18next";
-import auth_en from "../../public/locales/en/auth.json";
-import common_en from "../../public/locales/en/common.json";
-import dashboard_en from "../../public/locales/en/dashboard.json";
-import errors_en from "../../public/locales/en/errors.json";
-import auth_vi from "../../public/locales/vi/auth.json";
-import common_vi from "../../public/locales/vi/common.json";
-import dashboard_vi from "../../public/locales/vi/dashboard.json";
-import errors_vi from "../../public/locales/vi/errors.json";
+// EAGER: `common` (nav / layout / errors / back-home) ships in the entry so the
+// shared chrome never flashes raw keys before first paint.
+import common_en from "../locales/en/common.json";
+// TYPE-ONLY (erased at build — NOT bundled): used solely for type-safe t().
+import type auth_vi from "../locales/vi/auth.json";
+import common_vi from "../locales/vi/common.json";
+import type dashboard_vi from "../locales/vi/dashboard.json";
+import type errors_vi from "../locales/vi/errors.json";
 
 /**
- * i18next (i18next + react-i18next + browser language detector).
+ * i18next (i18next + react-i18next + detector + resources-to-backend).
  *
- * - `fallbackLng: "vi"` — Vietnamese is the source language; `en` is a full parallel.
- * - Resources are BUNDLED from `public/locales/**` (single source of truth, also
- *   static-served at `/locales/...` by Vite). With inline resources i18next loads
- *   them into its store synchronously, so t() is ready on first render, the
- *   language switch is instant, and it's deterministic for unit tests (jsdom, no
- *   fetch) and Playwright E2E (no loading flash). To load from the server instead,
- *   add `i18next-http-backend` and drop these imports.
- * - Detection: localStorage → navigator; the choice is cached to localStorage so
- *   the switcher persists across reloads.
+ * - `fallbackLng: "vi"` (source language); `en` is a full parallel.
+ * - **Lazy namespaces:** only `common` is bundled eagerly (`resources` below +
+ *   `partialBundledLanguages`). `auth` / `dashboard` / `errors` are loaded on
+ *   demand by the dynamic-import backend — Vite code-splits each
+ *   `src/locales/<lng>/<ns>.json` into its own chunk, so they stay OUT of the
+ *   initial bundle. react-i18next requests a namespace the first time
+ *   `useTranslation(ns)` runs for a route.
+ * - Detection: localStorage → navigator; cached to localStorage (switcher persists).
  */
 export const defaultNS = "common";
 
-export const resources = {
-  vi: { common: common_vi, auth: auth_vi, dashboard: dashboard_vi, errors: errors_vi },
-  en: { common: common_en, auth: auth_en, dashboard: dashboard_en, errors: errors_en },
-} as const;
+/** Compile-time shape of ALL namespaces for type-safe t() (erased at runtime). */
+export interface I18nResources {
+  common: typeof common_vi;
+  auth: typeof auth_vi;
+  dashboard: typeof dashboard_vi;
+  errors: typeof errors_vi;
+}
+
+// Runtime: ONLY `common` is bundled; the rest arrive via the backend.
+const eagerResources = {
+  vi: { common: common_vi },
+  en: { common: common_en },
+};
 
 void i18n
+  .use(resourcesToBackend((lng: string, ns: string) => import(`../locales/${lng}/${ns}.json`)))
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources,
+    resources: eagerResources,
+    partialBundledLanguages: true, // bundled `common` + backend for the rest
     defaultNS,
-    ns: ["common", "auth", "dashboard", "errors"],
+    ns: ["common"], // load only `common` at startup; others on demand
     fallbackLng: "vi",
     supportedLngs: ["vi", "en"],
     load: "languageOnly",

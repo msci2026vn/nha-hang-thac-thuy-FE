@@ -54,8 +54,8 @@ jobs:
       - name: Prepare env
         run: cp .env.example .env
 
-      # Installs Chromium + the OS libraries (libnspr4, libnss3, …) the browser needs.
-      - run: pnpm exec playwright install --with-deps chromium
+      # Installs Chromium/Firefox/WebKit + the OS libraries (libnspr4, libnss3, …) they need.
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
 
       # webServer in playwright.config.ts builds + previews; no backend required.
       - run: pnpm exec playwright test
