@@ -31,6 +31,8 @@ export default defineConfig({
     command: `pnpm build && pnpm preview --port ${PORT} --strictPort`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
+    // WSL /mnt build chậm (tsc + vite) → nới timeout. Local: chạy `pnpm preview`
+    // sẵn ở 4173 thì Playwright reuse, bỏ qua build.
+    timeout: 300_000,
   },
 });

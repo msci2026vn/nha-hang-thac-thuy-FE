@@ -60,6 +60,18 @@
 - shadcn tạo nhầm thư mục literal `@/` ở root → thêm `paths` vào root `tsconfig.json` rồi move về `src/`.
 - shadcn `sonner.tsx` dùng `next-themes` → viết lại theo `@/stores/theme-store`, gỡ `next-themes`.
 
+### [2026-07-05] Carbon FE — lỗi gặp khi build
+
+- **exactOptionalPropertyTypes chặn prop `error?: string`**: truyền `error={errors.x?.message}` (`string|undefined`) vào prop `error?: string` → TS2375. Fix: khai `error?: string | undefined` (cho phép undefined tường minh, giống `ApiError.retryAfterMs`). File: `features/plots/components/register-form.tsx`.
+- **biome `noLabelWithoutControl` với custom Input qua children**: `<label>` bọc `{children}` (Input) đúng HTML nhưng biome không nhìn xuyên `{children}` để thấy control → false-positive. Fix: `// biome-ignore lint/a11y/noLabelWithoutControl: control qua children`.
+- **Dev auth**: FE gắn `Authorization: dev:<userId>[:role]` qua `setAuthHeader` (api-client) + store `carbon-identity`. BE cần `CARBON_DEV_TOKENS=true` (fail-closed). Thật thì dùng Better Auth cookie (session chung CDHC) — **chờ chủ dự án cấp secret + cookie domain**.
+- **Bản đồ**: dùng SVG tự vẽ (không Leaflet) vì tile cần mạng → Playwright build offline chặn; SVG render polygon từ GeoJSON + tô đỏ overlap, khớp mockup.
+
+### [2026-07-05b] Carbon FE — khớp FIX MAJOR-4 (officer↔commune) + e2e webkit fail-env
+
+- **Officer commune từ `me.officerCommuneId`**: BE FIX MAJOR-4 chặn cán bộ thao tác ngoài xã mình. Cán bộ thường KHÔNG có nương → `me.communeId` (từ plot) = null → trang Duyệt không gọi được `/approvals/pending`. BE thêm `me.officerCommuneId` (từ bảng officer_communes). FE: `MeSummary.officerCommuneId?: string|null` + `approve.tsx` dùng `officerCommuneId ?? communeId ?? null` (fallback giữ tương thích mock e2e cũ — mock chỉ có communeId). KHÔNG đổi shape `/approvals/pending` (vẫn `{data:[{plot,checks}]}`, chỉ lọc theo xã). File: `src/lib/carbon-types.ts`, `src/app/routes/approve.tsx`.
+- **Playwright webkit fail-ENV (không phải fail test)**: `pnpm test:e2e` → chromium+firefox **8 pass**, webkit **4 fail** vì host WSL thiếu system libs (`libva.so.2`, `libnice.so.10`, `libx264.so`, `libxkbcommon-x11.so.0`…) — `browserType.launch` không mở được webkit. Cần `sudo pnpm exec playwright install-deps` (quyền root). Đây là **fail-env**, KHÔNG phải lỗi code: `pnpm exec playwright test --project=chromium` → **4/4 pass** (gồm test duyệt/overlap officer). validate + test(28) + build đều xanh.
+
 ## Mẫu ghi bug mới
 ```
 ### [YYYY-MM-DD] <tiêu đề ngắn>

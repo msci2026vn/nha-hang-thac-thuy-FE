@@ -63,6 +63,29 @@ playwright.config.ts + e2e/     E2E (webServer build+preview, locale vi-VN, mock
 - Login (Better Auth) · 1 protected route `/dashboard` (chưa auth → `/login`) ·
   SSE consumer (`EventsFeed`) + refetch-bù · Health badge (`/health`).
 
+## Carbon mini-app (app nông dân) — thêm 2026-07-05
+
+Mobile-first, 4 tab (khớp mockup). Auth dev qua header `Authorization: dev:<userId>[:role]`
+(store `carbon-identity`), thật thì dùng Better Auth cookie. Bản đồ = SVG (offline, Playwright-safe).
+
+| Nhóm | File | Mục đích |
+|---|---|---|
+| Chrome | `src/components/{carbon-header,carbon-tab-bar,status-block}.tsx`, `src/config/carbon-nav.ts` | Header (back + công tắc Nông dân/Cán bộ), 4 tab, meta route. |
+| Identity | `src/stores/carbon-identity-store.ts` | Zustand dev identity (farmer/officer) → sync `setAuthHeader`. |
+| Lib | `src/lib/{carbon-types,format}.ts` (+`format.test`), `api-client.ts` (`setAuthHeader`) | Kiểu response BE + format VND/tấn. |
+| Shell | `src/app/routes/__root.tsx` | Khung điện thoại + header + tab. |
+| home | `features/home/api/home-api.ts`, `components/home-view.tsx` | Tab Tổng quan (me + quỹ xã). |
+| plots | `features/plots/{api/plots-api,components/{plots-list,plot-detail,carbon-chart,register-form},schemas/register-schema}.ts(x)` | List / detail / đăng ký (RHF+Zod, bắt buộc upload) / chart EVI. `plots-api.communesListOptions` (GET /api/communes) → **dropdown chọn xã** trong register-form (không còn cứng communeId). |
+| commune | `features/commune/{api/commune-api,components/{commune-view,plot-map,approve-list}}.ts(x)` | Quỹ xã + bản đồ SVG cờ overlap + duyệt (khoá nút khi chồng lấn). Trang Duyệt (`approve.tsx`) dùng `me.officerCommuneId` (FIX MAJOR-4) → gọi `/approvals/pending` đúng xã officer. |
+| admin | `features/admin/{api/admin-api,schemas/admin-schema,components/{admin-console,create-commune-form,commune-admin-card}}.ts(x)` | **[admin]** Tạo xã + gán/gỡ cán bộ↔xã qua API (KHÔNG SQL tay). `/admin` route, guard `me.isAdmin`. HomeView hiện CTA khi admin. |
+| wallet | `features/wallet/{api/wallet-api,components/wallet-view}.ts(x)` | Số dư + rút + lịch sử on-chain. |
+| Identity | `stores/carbon-identity-store.ts`, `components/carbon-header.tsx` | Dev identity **3 vai** (farmer/officer/admin) — công tắc header cycle; token `dev:u_admin:admin`. |
+| Routes | `src/app/routes/{index,plots,plot.$id,register,commune,map,approve,wallet,admin}.tsx` | 4 tab + 5 màn drill (thêm `/admin`), compose feature (tầng app). |
+| E2E | `e2e/carbon.spec.ts` | 4 tab nav · register chặn thiếu upload · map cờ overlap · khoá nút Duyệt · **admin tạo xã+gán cán bộ**. |
+
+Ghi chú: bỏ demo `routes/dashboard.tsx` + e2e cũ (smoke/auth) → thay bằng carbon. `features/{dashboard,health}`
++ `components/{user-menu,language-switcher,theme-toggle}` giữ lại nhưng không dùng (tree-shaken).
+
 ## Quyết định tự quyết (mặc định hợp lý — ghi để minh bạch)
 1. **Routes ở `src/app/routes/`** (đúng §4) thay vì mặc định `src/routes` của TanStack → cấu hình
    `tsr.config.json` + plugin theo path này.

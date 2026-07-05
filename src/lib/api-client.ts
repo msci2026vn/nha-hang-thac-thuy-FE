@@ -35,6 +35,16 @@ export function setUnauthorizedHandler(handler: () => void): void {
   onUnauthorized = handler;
 }
 
+// Carbon app: dev-token identity. Real CDHC uses the Better Auth cookie (sent via
+// credentials:'include'); in dev we attach `Authorization: dev:<userId>[:role]`
+// so the same UI works without a full SSO login. Set from the identity store.
+let authHeader: string | null = null;
+
+/** Set/clear the Authorization header attached to every request (dev token). */
+export function setAuthHeader(value: string | null): void {
+  authHeader = value;
+}
+
 /**
  * Trigger the same "session expired → /login" handling used for HTTP 401s, for
  * non-HTTP flows that detect a dead session too (e.g. SSE returning 401/403).
@@ -84,6 +94,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     headers: {
       Accept: "application/json",
       ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...(authHeader ? { Authorization: authHeader } : {}),
       ...headers,
     },
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
