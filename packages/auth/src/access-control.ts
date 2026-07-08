@@ -29,7 +29,12 @@ export const roles = {
   admin: ac.newRole({
     ...adminAc.statements,
   }),
-  user: ac.newRole({}),
+  // Mảng RỖNG cho từng resource (khớp userAc upstream) — role không có
+  // statement nào sẽ phá type variance của admin({ roles }) phía BE.
+  user: ac.newRole({
+    user: [],
+    session: [],
+  }),
 } as const;
 
 export type AppRole = keyof typeof roles;
