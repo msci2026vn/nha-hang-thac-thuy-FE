@@ -1,0 +1,17 @@
+{
+  "name": "@repo/config",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./vite": "./vite.preset.mjs",
+    "./tsconfig/*": "./tsconfig/*.json"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.1",
+    "@tanstack/router-plugin": "^1.168.18",
+    "@vitejs/plugin-react": "^6.0.2",
+    "vite": "^8.0.16",
+    "vitest": "^4.1.9"
+  }
+}

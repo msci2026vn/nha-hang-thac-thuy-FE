@@ -1,9 +1,33 @@
-# mau-demo-fe-vite
+# mau-demo-fe-vite — Turborepo monorepo
 
 [![CI](https://github.com/msci2026vn/mau-demo-fe-vite/actions/workflows/ci.yml/badge.svg)](https://github.com/msci2026vn/mau-demo-fe-vite/actions/workflows/ci.yml)
 
-FE mẫu tái dùng: **React 19 + Vite 8 + TypeScript** (strict), feature-based, cắm thẳng vào BE
-template (Bun + Hono + Drizzle + Better Auth + Postgres + Dragonfly + BullMQ).
+FE mẫu tái dùng: **Turborepo + React 19 + Vite 8 + TypeScript** (strict), feature-based, cắm
+thẳng vào BE template (Bun + Hono + Drizzle + Better Auth + Postgres + Dragonfly + BullMQ).
+
+## 🗺️ Monorepo layout
+
+```
+mau-demo-fe-vite/                 # turbo root (pnpm workspaces)
+├── apps/
+│   ├── web/       # app template: public + auth + PANEL theo role (/admin: users/sessions/settings)
+│   └── carbon/    # app demo carbon (mobile, dev-token 3 vai farmer/officer/admin)
+├── packages/
+│   ├── config/    # vite preset .MJS + tsconfig chung + scripts (HOST-LOADED — KHÔNG .ts!)
+│   ├── core/      # api-client (factory) · query-client · SSE · format · hooks   [JIT .ts]
+│   ├── ui/        # shadcn components + theme.css + cn + theme-store             [JIT .ts]
+│   ├── auth/      # auth-client (+adminClient) · access-control · guards · PANELS registry
+│   └── i18n/      # initI18n (namespace lazy)                                    [JIT .ts]
+├── scripts/check-host-loaded.mjs # guard: config host-loaded cấm import .ts cross-package
+└── docs/ADD-NEW-PANEL.md         # thêm bảng điều khiển cho role mới = 3 bước
+```
+
+- **JIT packages**: `exports` trỏ thẳng `./src/*.ts` — Vite của app transpile, không build step.
+- **Role-panel**: một app — nhiều panel theo role qua registry `PANELS`
+  (`packages/auth/src/panels.ts`). Thêm panel = 3 bước — xem `docs/ADD-NEW-PANEL.md`.
+- **Lằn ranh sống-còn**: file host-loaded (vite/playwright config, preset) chỉ được import
+  `.mjs`/`.json` cross-package — guard `pnpm guard:host-loaded` + CI (Node 20/22/24 matrix) chặn.
+- Đường dẫn `src/...` trong các mục bên dưới = `apps/web/src/...` (app template).
 
 ## 🚀 Dùng làm template (copy là chạy)
 
@@ -19,8 +43,10 @@ git init && git add -A && git commit -m "chore: init from mau-demo-fe-vite"
 **2. Cài + chạy:**
 ```bash
 pnpm install
-cp .env.example .env      # bắt buộc: điền VITE_API_URL, VITE_APP_NAME…
-pnpm dev                  # http://localhost:5173
+cp apps/web/.env.example apps/web/.env        # bắt buộc: VITE_API_URL, VITE_APP_NAME…
+cp apps/carbon/.env.example apps/carbon/.env  # nếu chạy app carbon
+pnpm dev            # cả 2 app (turbo) · web: 5173 · carbon: 5174
+pnpm dev:web        # chỉ app web
 ```
 
 **3. Đổi danh tính** — phần lớn rebrand chỉ cần đổi `VITE_APP_NAME`:

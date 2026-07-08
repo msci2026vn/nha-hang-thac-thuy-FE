@@ -1,0 +1,35 @@
+import { Toaster } from "@repo/ui";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import { RouterProvider } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { setUnauthorizedHandler } from "@/lib/api-client";
+import { env } from "@/lib/env";
+import "@/lib/i18n"; // side-effect: initialize i18next before any component renders
+import { useThemeInit } from "@repo/ui";
+import { createQueryClient } from "@/lib/query-client";
+import { createAppRouter } from "./router";
+
+// Created once at module scope (stable across renders).
+const queryClient = createQueryClient();
+const router = createAppRouter(queryClient);
+
+export function AppProvider() {
+  useThemeInit();
+
+  useEffect(() => {
+    // Route apiClient 401s through the router (SPA nav) instead of a hard reload.
+    setUnauthorizedHandler(() => {
+      const redirect = window.location.pathname + window.location.search;
+      void router.navigate({ to: "/login", search: { redirect } });
+    });
+  }, []);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+      <Toaster richColors position="top-right" />
+      {env.VITE_ENABLE_DEVTOOLS ? <ReactQueryDevtools initialIsOpen={false} /> : null}
+    </QueryClientProvider>
+  );
+}
