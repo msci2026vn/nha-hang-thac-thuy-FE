@@ -11,7 +11,7 @@
     "dev": "turbo run dev",
     "dev:web": "turbo run dev --filter=@repo/web",
     "dev:carbon": "turbo run dev --filter=@repo/carbon",
-    "build": "turbo run build",
+    "build": "node scripts/honest-build.mjs",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
@@ -19,10 +19,13 @@
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
     "guard:host-loaded": "node scripts/check-host-loaded.mjs",
-    "validate": "node scripts/check-host-loaded.mjs && biome ci . && turbo run validate"
+    "validate": "node scripts/check-host-loaded.mjs && biome ci . && turbo run validate",
+    "verify": "pnpm run validate && pnpm run build",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.0",
+    "lefthook": "^2.1.10",
     "turbo": "^2.10.4"
   }
 }
