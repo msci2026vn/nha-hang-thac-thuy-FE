@@ -15,6 +15,11 @@ import { ac, roles } from "./access-control";
  *   is what makes permission checks type-safe end to end.
  * - Cookie-cache revocation window: logout / role changes may lag up to the
  *   session cookie-cache TTL, so re-check the session on sensitive routes.
+ * - INVARIANT: `signUp.email()` NEVER sends `role` (or other sensitive fields) —
+ *   the server owns role. A public sign-up form must not offer an admin/staff
+ *   option. Elevate only via `admin.setRole` / `admin.createUser` (admin session,
+ *   server-enforced). BE rejects role at sign-up hard (400 FIELD_NOT_ALLOWED).
+ *   See .claude/rules/auth.md.
  *
  * Each app creates ONE client in its own `src/lib/auth-client.ts` wrapper
  * (passing its `env.VITE_API_URL`) and re-exports the bound methods.
