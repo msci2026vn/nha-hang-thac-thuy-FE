@@ -1,0 +1,53 @@
+# HUMAN-TODO — việc con người phải làm (agent không làm được)
+
+> Cho tới khi các mục dưới xong, code vẫn AN TOÀN: build mặc định đã honest,
+> pre-push chặn lỗi build, Cloudflare vẫn chạy Git-integration như cũ (chưa vỡ
+> gì). Chỉ khi bạn tắt auto-build (mục 1) thì luồng deploy mới chuyển sang
+> wrangler của `.github/workflows/deploy.yml`.
+
+## 1. Cloudflare dashboard — tắt auto-build 2 Pages project (kích hoạt deploy cách B)
+
+Với TỪNG project (web, carbon):
+Workers & Pages → chọn project → **Settings → Builds & deployments** →
+- **Tắt** "Automatic production branch deployments"
+- Preview deployments → **None**
+
+(Chỉ tắt trigger build — repo vẫn liên kết, wrangler direct-upload vẫn nhận.
+Đã verify qua docs Cloudflare: Git-integrated project nhận `wrangler pages
+deploy` bình thường, chỉ drag-and-drop bị cấm.)
+
+## 2. Secrets + Variables cho GitHub Actions (deploy.yml)
+
+Repo → Settings → Secrets and variables → Actions:
+
+| Loại | Tên | Giá trị |
+|---|---|---|
+| Secret | `CLOUDFLARE_API_TOKEN` | Custom token: Account → **Cloudflare Pages: Edit** (token zone-scoped KHÔNG chạy) |
+| Secret | `CLOUDFLARE_ACCOUNT_ID` | Account ID (dashboard → Overview) |
+| Variable | `CF_PAGES_PROJECT_WEB` / `CF_PAGES_PROJECT_CARBON` | tên 2 Pages project (mặc định `web` / `carbon`) |
+| Variable | `VITE_API_URL` | URL BE production (bake vào bundle lúc CI build) |
+| Secret | `SENTRY_AUTH_TOKEN` | Sentry org token (upload source map) |
+| Variable | `SENTRY_ORG`, `SENTRY_PROJECT_WEB`, `SENTRY_PROJECT_CARBON` | slug Sentry |
+| Secret | `VITE_SENTRY_DSN_WEB`, `VITE_SENTRY_DSN_CARBON` | DSN 2 project Sentry |
+
+Chưa có secrets → deploy.yml vẫn XANH (build + audit chạy, deploy SKIP kèm notice).
+
+## 3. Cài gitleaks binary (máy dev khác)
+
+```bash
+# Windows:  scoop install gitleaks   (hoặc winget install Gitleaks.Gitleaks)
+# macOS:    brew install gitleaks
+```
+Máy dev hiện tại ĐÃ có (`C:\Users\huyng\bin\gitleaks.exe`).
+
+## 4. Bật Renovate app trên repo GitHub
+
+https://github.com/apps/renovate → Install → chọn repo. Bật Dependency graph +
+Dependabot alerts để security-PR hoạt động.
+
+## 5. Sau khi có DSN Sentry — verify chuỗi lỗi end-to-end
+
+Deploy prod → ném 1 lỗi test → Sentry: event có stacktrace ĐÚNG DÒNG (source
+map chạy), có user id, transaction có Web Vitals, lỗi liên quan API có trace
+nối sang BE. (Phiên hardening chỉ verify được tới mức "SDK bắn envelope" vì
+chưa có DSN thật — xem docs/HARDENING.md.)

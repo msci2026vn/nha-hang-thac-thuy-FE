@@ -5,6 +5,17 @@
 FE mẫu tái dùng: **Turborepo + React 19 + Vite 8 + TypeScript** (strict), feature-based, cắm
 thẳng vào BE template (Bun + Hono + Drizzle + Better Auth + Postgres + Dragonfly + BullMQ).
 
+## 🛡️ Production hardening (đã dựng sẵn)
+
+`pnpm build` = **HONEST build** mặc định (chống xanh-giả strip-types — `scripts/honest-build.mjs`)
+· lefthook pre-commit (guard-ts + biome + gitleaks) / pre-push (honest build, đỏ = chặn push)
+· deploy cách B: CI build → `wrangler pages deploy` (`.github/workflows/deploy.yml`)
+· Sentry 2 app (tracing + Web Vitals + replay + source map hidden, chỉ prod + có DSN)
+· Renovate + `pnpm audit` gate · gitleaks full-history trong CI.
+Chi tiết + bộ sabotage verify: **`docs/HARDENING.md`** · việc con người còn lại (kích hoạt
+Cloudflare/Sentry/Renovate): **`docs/HUMAN-TODO.md`** · skill: `.claude/skills/{build-safety-cloudflare,
+sentry-frontend, supply-chain-guard}` · luật bất biến: `.claude/rules/build.md`.
+
 ## 🗺️ Monorepo layout
 
 ```
