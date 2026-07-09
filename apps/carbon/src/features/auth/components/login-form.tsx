@@ -14,6 +14,7 @@ import {
   FormMessage,
   Input,
 } from "@repo/ui";
+import * as Sentry from "@sentry/react";
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -34,7 +35,7 @@ export function LoginForm({ redirectTo = "/" }: { redirectTo?: string }) {
 
   async function onSubmit(values: LoginInput) {
     setSubmitting(true);
-    const { error } = await signIn.email({
+    const { data, error } = await signIn.email({
       email: values.email,
       password: values.password,
     });
@@ -44,6 +45,9 @@ export function LoginForm({ redirectTo = "/" }: { redirectTo?: string }) {
       toast.error(error.message ?? t("login.errorToast"));
       return;
     }
+    // Carbon không mount useCurrentUser thường trực (khác web) → set Sentry user
+    // ngay tại login-success. Chỉ id — không PII.
+    if (data?.user?.id) Sentry.setUser({ id: data.user.id });
     toast.success(t("login.successToast"));
     await navigate({ to: redirectTo });
   }

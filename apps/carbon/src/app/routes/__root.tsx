@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/react";
 import {
   createRootRouteWithContext,
   type ErrorComponentProps,
@@ -5,7 +6,7 @@ import {
   Outlet,
   useRouterState,
 } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { CarbonHeader } from "@/components/carbon-header";
 import { CarbonTabBar } from "@/components/carbon-tab-bar";
 import { routeMeta } from "@/config/carbon-nav";
@@ -54,6 +55,11 @@ function NotFoundComponent() {
 }
 
 function RootErrorComponent({ error }: ErrorComponentProps) {
+  // React prod NUỐT lỗi routing/render sau khi boundary bắt — phải tự báo
+  // Sentry ở đây, nếu không lỗi chỉ hiện fallback UI và biến mất không dấu vết.
+  useEffect(() => {
+    Sentry.captureException(error);
+  }, [error]);
   return (
     <Centered title="Có lỗi xảy ra">
       {import.meta.env.DEV ? error.message : "Vui lòng thử lại."}

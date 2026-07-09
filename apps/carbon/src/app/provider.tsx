@@ -3,6 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { RouterProvider } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { attachSentryRouterTracing } from "@/instrument";
 import { setUnauthorizedHandler } from "@/lib/api-client";
 import { env } from "@/lib/env";
 import "@/lib/i18n"; // side-effect: initialize i18next before any component renders
@@ -13,6 +14,8 @@ import { createAppRouter } from "./router";
 // Created once at module scope (stable across renders).
 const queryClient = createQueryClient();
 const router = createAppRouter(queryClient);
+// Sentry tracing cần router instance → gắn ngay sau khi tạo (no-op nếu Sentry tắt).
+attachSentryRouterTracing(router);
 
 export function AppProvider() {
   useThemeInit();

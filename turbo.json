@@ -1,6 +1,13 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
+  "globalPassThroughEnv": [
+    "NODE_OPTIONS",
+    "SENTRY_AUTH_TOKEN",
+    "SENTRY_ORG",
+    "SENTRY_PROJECT_WEB",
+    "SENTRY_PROJECT_CARBON"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

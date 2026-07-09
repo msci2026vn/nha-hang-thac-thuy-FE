@@ -6,6 +6,9 @@ import { defineAppConfig } from "@repo/config/vite";
 export default defineAppConfig({
   srcDir: fileURLToPath(new URL("./src", import.meta.url)),
   port: 5173,
+  // CI deploy.yml cấp SENTRY_PROJECT_WEB (+ SENTRY_AUTH_TOKEN/SENTRY_ORG) để
+  // upload source map. Local không set → không sinh/không upload map.
+  sentryProject: process.env.SENTRY_PROJECT_WEB,
   test: {
     setupFiles: ["./src/test/setup.ts"],
     // Hermetic env for tests (don't depend on a local .env in CI). env.ts

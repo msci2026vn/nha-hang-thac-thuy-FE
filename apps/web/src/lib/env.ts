@@ -14,6 +14,12 @@ const EnvSchema = z.object({
     .enum(["true", "false"])
     .default("true")
     .transform((v) => v === "true"),
+  // Sentry DSN — optional: thiếu/để trống = Sentry TẮT (src/instrument.ts chỉ
+  // init khi PROD + có DSN). Chuỗi rỗng coi như chưa set.
+  VITE_SENTRY_DSN: z
+    .url({ error: "VITE_SENTRY_DSN must be a URL (or leave it unset)" })
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
 });
 
 export type Env = z.infer<typeof EnvSchema>;
