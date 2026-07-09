@@ -103,3 +103,33 @@ jobs:
           name: playwright-report-${{ matrix.app }}
           path: apps/${{ matrix.app }}/playwright-report/
           retention-days: 7
+
+  # WP6 — CVE high/critical trong deps → đỏ, chặn merge.
+  supply-chain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Audit (high/critical)
+        run: pnpm audit --audit-level=high
+
+  # WP7 — quét secret FULL HISTORY bằng gitleaks CLI.
+  # Dùng CLI thay gitleaks-action: action đòi GITLEAKS_LICENSE cho org repo,
+  # CLI (MIT) quét y hệt và miễn phí.
+  secrets-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history — gitleaks quét mọi commit
+      - name: gitleaks (full history)
+        run: |
+          curl -sL -o /tmp/gitleaks.tar.gz \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          tar -C /tmp -xzf /tmp/gitleaks.tar.gz gitleaks
+          /tmp/gitleaks git --redact --no-banner

@@ -1,0 +1,11 @@
+# gitleaks — chống commit secret (WP7). Chạy ở: pre-commit (lefthook),
+# CI (job secrets-scan trong ci.yml, full history). Binary: docs/HUMAN-TODO.md.
+[extend]
+useDefault = true
+
+# Pattern secret theo dự án — thêm vào đây khi tích hợp provider mới.
+[[rules]]
+id = "sepay-key"
+description = "SePay production API key"
+regex = '''sepay_[a-z]+_prod_[A-Za-z0-9]{20,}'''
+keywords = ["sepay_"]

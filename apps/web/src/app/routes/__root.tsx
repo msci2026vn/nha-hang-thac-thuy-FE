@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/react";
 import {
   createRootRouteWithContext,
   type ErrorComponentProps,
@@ -5,7 +6,7 @@ import {
   Outlet,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -79,6 +80,11 @@ function NotFoundComponent() {
 
 function RootErrorComponent({ error }: ErrorComponentProps) {
   const { t } = useTranslation("errors");
+  // React prod NUỐT lỗi routing/render sau khi boundary bắt — phải tự báo
+  // Sentry ở đây, nếu không lỗi chỉ hiện fallback UI và biến mất không dấu vết.
+  useEffect(() => {
+    Sentry.captureException(error);
+  }, [error]);
   // Don't leak internal error details in production.
   return (
     <CenteredMessage title={t("boundary.title")}>

@@ -1,3 +1,6 @@
+// Sentry PHẢI import đầu tiên — init trước mọi module để bắt cả lỗi lúc boot.
+import "@/instrument";
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { AppProvider } from "@/app/provider";

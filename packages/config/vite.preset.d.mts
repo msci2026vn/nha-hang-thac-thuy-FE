@@ -8,6 +8,11 @@ export interface DefineAppConfigOptions {
   port?: number;
   /** Extra Vitest config merged over the defaults (setupFiles, env, coverage, …). */
   test?: Record<string, unknown>;
+  /**
+   * Sentry project slug của app — bật upload source map khi CÓ kèm env
+   * SENTRY_AUTH_TOKEN (CI build). Thiếu 1 trong 2 → không sinh/không upload map.
+   */
+  sentryProject?: string | undefined;
 }
 
 export declare function defineAppConfig(options: DefineAppConfigOptions): UserConfig;

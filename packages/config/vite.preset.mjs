@@ -7,6 +7,7 @@
 // --no-experimental-strip-types) with ERR_UNKNOWN_FILE_EXTENSION.
 // scripts/check-host-loaded.mjs enforces this boundary in CI/pre-commit.
 // ============================================================================
+import { sentryVitePlugin } from "@sentry/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
@@ -22,8 +23,13 @@ import { configDefaults } from "vitest/config";
  * @param {number} [options.port]  Dev-server port (each app gets its own).
  * @param {object} [options.test]  Extra Vitest config merged over the defaults
  *                                 (setupFiles, env, coverage, …).
+ * @param {string} [options.sentryProject]  Sentry project slug của app — bật
+ *                 upload source map khi CÓ kèm env SENTRY_AUTH_TOKEN (CI build).
+ *                 Thiếu 1 trong 2 → không sinh map, không upload.
  */
-export function defineAppConfig({ srcDir, port = 5173, test = {} }) {
+export function defineAppConfig({ srcDir, port = 5173, test = {}, sentryProject }) {
+  // Upload source map chỉ ở CI có token (deploy.yml). Local build thường: tắt.
+  const sentryUpload = Boolean(process.env.SENTRY_AUTH_TOKEN && sentryProject);
   return defineConfig({
     plugins: [
       // tanstackRouter MUST come before @vitejs/plugin-react (codegen + code-split transforms).
@@ -35,6 +41,19 @@ export function defineAppConfig({ srcDir, port = 5173, test = {} }) {
       }),
       react(),
       tailwindcss(),
+      // Sentry plugin PHẢI đứng CUỐI mảng plugins (yêu cầu @sentry/vite-plugin).
+      // Map upload xong bị XOÁ khỏi dist (filesToDeleteAfterUpload) → deploy
+      // không bao giờ ship .map public.
+      ...(sentryUpload
+        ? [
+            sentryVitePlugin({
+              org: process.env.SENTRY_ORG,
+              project: sentryProject,
+              authToken: process.env.SENTRY_AUTH_TOKEN,
+              sourcemaps: { filesToDeleteAfterUpload: ["./dist/**/*.map"] },
+            }),
+          ]
+        : []),
     ],
     resolve: {
       alias: {
@@ -45,6 +64,9 @@ export function defineAppConfig({ srcDir, port = 5173, test = {} }) {
       port,
     },
     build: {
+      // "hidden": sinh map cho Sentry, KHÔNG ghi sourceMappingURL vào bundle.
+      // Không upload → không sinh map (không ship map public khi thiếu token).
+      sourcemap: sentryUpload ? "hidden" : false,
       rollupOptions: {
         output: {
           // Stable vendor chunks → CDN cache survives app-code deploys.

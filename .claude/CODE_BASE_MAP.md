@@ -103,3 +103,22 @@ Ghi chú: bỏ demo `routes/dashboard.tsx` + e2e cũ (smoke/auth) → thay bằn
 ## Lệnh
 `pnpm dev` (vite) · `pnpm build` · `pnpm validate` (typecheck+biome+boundaries) · `pnpm test` ·
 `pnpm generate:routes`.
+
+## Hardening 2026-07 (feat/core-hardening)
+
+| Khu vực | File | Vai trò |
+|---|---|---|
+| Honest build | `scripts/honest-build.mjs` (+ `package.json` build/verify/prepare) | `pnpm build` mặc định = honest: tự thêm `--no-experimental-strip-types` (Node ≥22.6) + `turbo build --force`. `pnpm verify` = validate + build. |
+| Node pin | `.nvmrc` (20) | CI setup-node + mirror host khắt khe nhất. Local khác version vẫn honest nhờ wrapper. |
+| Hooks | `lefthook.yml` | pre-commit: guard-ts + biome staged + gitleaks; pre-push: honest build (đỏ = chặn push). |
+| Deploy cách B | `.github/workflows/deploy.yml` | honest build → audit → wrangler@4 pages deploy web+carbon (prod=main, preview=PR); SKIP xanh khi chưa có secrets. |
+| Sentry | `apps/*/src/instrument.ts` + `main.tsx` + `app/provider.tsx` (attach router tracing) + `app/routes/__root.tsx` (captureException) + web `use-current-user` (setUser) + carbon `login-form` (setUser) | Chỉ PROD + có `VITE_SENTRY_DSN` (env.ts optional, '' = tắt). |
+| Source map | `packages/config/vite.preset.mjs` (+ `.d.mts` sentryProject) | sourcemap hidden CHỈ khi SENTRY_AUTH_TOKEN+project; upload xong xoá. Plugin cuối mảng plugins. |
+| Turbo env | `turbo.json` globalPassThroughEnv | NODE_OPTIONS + SENTRY_* (strict env mode). |
+| Secrets | `.gitleaks.toml` | default + SePay pattern. |
+| CI mở rộng | `.github/workflows/ci.yml` | +job supply-chain (pnpm audit high) + secrets-scan (gitleaks full-history CLI). |
+| Supply chain | `renovate.json` | recommended + group monorepos, KHÔNG auto-bump better-auth. |
+| EOL | `.gitattributes` | eol=lf — worktree/clone Windows không còn CRLF phá biome. |
+| Rule | `.claude/rules/build.md` | luật honest-build bất biến cho agent. |
+| Docs | `docs/HARDENING.md`, `docs/HUMAN-TODO.md` | verify + việc con người (Cloudflare/secrets/Sentry/Renovate). |
+| Skills | `.claude/skills/{build-safety-cloudflare,sentry-frontend,supply-chain-guard}` | tái dùng cho dự án khác. |
