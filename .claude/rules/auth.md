@@ -24,6 +24,19 @@ KHÔNG silent-refresh. Mọi request kèm `credentials:'include'`.
 - Đừng lưu token vào localStorage / header thủ công.
 - Đừng tin session là tức thời: **cookie-cache revocation window** — logout/đổi quyền có thể
   trễ tới TTL. Với hành động nhạy cảm (đổi quyền, xóa, thanh toán) → `getSession()` lại trước khi làm.
+- **Đừng gửi `role` (hay field nhạy cảm) khi `signUp.email()`** — server SỞ HỮU role. Form
+  sign-up (nếu có) CHỈ tạo user thường, KHÔNG render option chọn `admin`/`staff`. Cần phân loại
+  public (vd `seller`) thì chỉ role nằm trong whitelist public của BE. BE đã chặn cứng
+  (`400 FIELD_NOT_ALLOWED` + databaseHooks) nhưng FE cũng KHÔNG được cố gửi.
+
+## Role = server sở hữu (BẤT BIẾN, mirror BE)
+
+Tự-phong-role qua sign-up = privilege escalation. BE template chặn 3 lớp
+(`mau-demo-be/.claude/rules/auth.md` §"Role = server sở hữu"). FE tuân theo:
+
+- `authClient.signUp.email({...})` KHÔNG kèm `role`. Grep phải trả **0** `role` trong payload signUp.
+- Nâng/hạ quyền CHỈ qua `authClient.admin.*` (setRole, createUser) — cần session admin, BE enforce.
+- Thêm role mới (mirror BE `access-control.ts` + `PANELS`) — xem `docs/ADD-NEW-PANEL.md`.
 
 ## Cạm bẫy
 - Chưa auth, BE trả **401** (không phải 404) → `@/lib/api-client` tự đá `/login`.
