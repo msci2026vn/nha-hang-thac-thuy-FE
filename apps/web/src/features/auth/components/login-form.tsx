@@ -16,7 +16,7 @@ import {
   Input,
 } from "@repo/ui";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -110,6 +110,20 @@ export function LoginForm({ redirectTo }: { redirectTo?: string | undefined }) {
               </Button>
             </form>
           </Form>
+          <div className="mt-4 space-y-1 text-center text-muted-foreground text-sm">
+            <Link
+              to="/forgot-password"
+              className="block text-primary underline-offset-4 hover:underline"
+            >
+              {t("login.forgotPassword")}
+            </Link>
+            <p>
+              {t("login.noAccount")}{" "}
+              <Link to="/sign-up" className="text-primary underline-offset-4 hover:underline">
+                {t("login.signUpLink")}
+              </Link>
+            </p>
+          </div>
         </CardContent>
       </Card>
     </div>

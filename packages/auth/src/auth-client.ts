@@ -1,4 +1,4 @@
-import { adminClient } from "better-auth/client/plugins";
+import { adminClient, emailOTPClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 import { ac, roles } from "./access-control";
 
@@ -20,6 +20,10 @@ import { ac, roles } from "./access-control";
  *   option. Elevate only via `admin.setRole` / `admin.createUser` (admin session,
  *   server-enforced). BE rejects role at sign-up hard (400 FIELD_NOT_ALLOWED).
  *   See .claude/rules/auth.md.
+ * - `emailOTPClient()` — typed `authClient.emailOtp.*` (sendVerificationOtp,
+ *   verifyEmail, requestPasswordReset, resetPassword) for the 6-digit OTP flows
+ *   (email verification after sign-up + forgot-password). Mirrors the BE
+ *   emailOTP plugin. Auto-refreshes the session on verify-email/sign-in-otp.
  *
  * Each app creates ONE client in its own `src/lib/auth-client.ts` wrapper
  * (passing its `env.VITE_API_URL`) and re-exports the bound methods.
@@ -30,7 +34,7 @@ export function createAppAuthClient(baseURL: string) {
     fetchOptions: {
       credentials: "include",
     },
-    plugins: [adminClient({ ac, roles })],
+    plugins: [adminClient({ ac, roles }), emailOTPClient()],
   });
 }
 

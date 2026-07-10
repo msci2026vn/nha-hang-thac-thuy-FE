@@ -7,3 +7,7 @@ import { env } from "./env";
 export const authClient = createAppAuthClient(env.VITE_API_URL);
 
 export const { signIn, signUp, signOut, useSession, getSession } = authClient;
+
+// 6-digit OTP flows (email verification + forgot-password). `emailOtp.*`:
+// sendVerificationOtp / verifyEmail / requestPasswordReset / resetPassword.
+export const { emailOtp } = authClient;
