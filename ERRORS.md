@@ -53,3 +53,17 @@ bền hơn worker thread). Xác minh THẬT ở CI (GitHub Actions, KI-1).
   `exactOptionalPropertyTypes` → dùng `z.number()` + `register(name,{valueAsNumber:true})`.
 - **Gotcha biome a11y**: `<label>` bọc `<Input>` (component, không phải `<input>` native) →
   `noLabelWithoutControl` → thêm `// biome-ignore` (theo pattern register-form Field).
+
+## BUG-006 (2026-07-10) — e2e OTP: `[data-slot="input-otp"]` KHÔNG tồn tại trong DOM
+`InputOTP` (packages/ui) truyền `data-slot="input-otp"` xuống `OTPInput`, nhưng khi
+bọc trong shadcn `<FormControl>` (Radix `Slot`) thì Slot **ghi đè** `data-slot` của
+child thành `"form-control"` → selector đó match 0 element, test treo 30s rồi timeout.
+Selector đúng: `input[data-input-otp]` (attribute do chính primitive `input-otp` đặt;
+6 ô hiển thị chỉ là `<div data-slot="input-otp-slot">`, input THẬT chỉ có một).
+
+## BUG-007 (2026-07-10) — e2e đỏ hàng loạt khi thiếu `apps/<app>/.env`
+`src/lib/env.ts` validate `import.meta.env` lúc import → thiếu `VITE_API_URL` là app
+throw ngay khi boot, render error-boundary trắng. Playwright `webServer` build từ
+source nên bundle "câm" theo. Triệu chứng: mọi test UI báo "element not found",
+KHÔNG có lỗi env nào hiện ra. Trước khi chạy e2e local: `cp apps/<app>/.env.example
+apps/<app>/.env` (CI làm sẵn trong ci.yml/deploy.yml). Đây là fail-env, không phải regress.

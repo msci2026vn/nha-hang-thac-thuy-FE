@@ -26,9 +26,12 @@ async function mockAuth(page: Page) {
   );
 }
 
-// input-otp renders one hidden-but-editable <input> (data-slot="input-otp").
+// input-otp renders ONE real <input> (6 ô chỉ là div). Chọn nó bằng
+// `data-input-otp` — attribute của chính primitive.
+// KHÔNG dùng [data-slot="input-otp"]: shadcn <FormControl> là Radix Slot, nó
+// GHI ĐÈ data-slot của child thành "form-control" → selector đó không tồn tại.
 async function fillOtp(page: Page, code: string) {
-  await page.locator('[data-slot="input-otp"]').fill(code);
+  await page.locator("input[data-input-otp]").fill(code);
 }
 
 test("sign-up redirects to verify-email carrying the email", async ({ page }) => {

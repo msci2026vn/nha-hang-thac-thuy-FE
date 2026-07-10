@@ -122,3 +122,14 @@ Ghi chú: bỏ demo `routes/dashboard.tsx` + e2e cũ (smoke/auth) → thay bằn
 | Rule | `.claude/rules/build.md` | luật honest-build bất biến cho agent. |
 | Docs | `docs/HARDENING.md`, `docs/HUMAN-TODO.md` | verify + việc con người (Cloudflare/secrets/Sentry/Renovate). |
 | Skills | `.claude/skills/{build-safety-cloudflare,sentry-frontend,supply-chain-guard}` | tái dùng cho dự án khác. |
+
+## Email OTP (feat/email-otp-verification, merge 2026-07-10)
+
+| Khu vực | File | Vai trò |
+|---|---|---|
+| Routes | `apps/web/src/app/routes/{sign-up,verify-email,forgot-password,reset-password}.tsx` | Sign-up → verify-email OTP 6 số (redirect kèm ?email=); forgot → reset qua OTP. Thiếu ?email → redirect về bước trước. |
+| Forms | `apps/web/src/features/auth/components/{signup,verify-email,forgot-password,reset-password}-form.tsx` | RHF + Zod (`schemas/{otp,signup}-schema.ts`); OTP input 6 số. |
+| UI | `packages/ui/src/components/input-otp.tsx` | shadcn input-otp (dep `input-otp`), export qua packages/ui. |
+| Auth client | `packages/auth/src/auth-client.ts` (+`apps/web/src/lib/auth-client.ts`) | thêm `emailOTPClient()` plugin; re-export `emailOtp`. |
+| E2E | `apps/web/e2e/otp.spec.ts` | 6 case mocked BA (không cần BE): redirect flow + verify + reset. |
+| Lưu ý BE | BA ≥1.6.21: rate-limit chạy TRƯỚC handler → brute-force OTP có thể trả **429** thay vì 403 TOO_MANY_ATTEMPTS — FE xử lý cả hai. | |
