@@ -54,3 +54,14 @@ unit test 4/4 workspace xanh.
 2. Cài gitleaks binary (HUMAN-TODO §3).
 3. Làm 5 mục HUMAN-TODO (Cloudflare + secrets + Renovate + Sentry DSN).
 4. Chạy bộ sabotage 6 bước một lần để tin guard còn sống.
+
+## Cập nhật 2026-07-10 (merge OTP + fix e2e)
+
+- Merge `feat/email-otp-verification` (sign-up→verify OTP; forgot→reset OTP;
+  `input-otp` ở `packages/ui`). Sentry `setUser` + luồng OTP cùng tồn tại — không
+  đạp nhau (setUser sync tập trung ở `use-current-user`, không nằm trong login-form web).
+- `pnpm audit --audit-level=high` SẠCH (gate chặn thật trong ci.yml + deploy.yml).
+- BUG-006/007 (ERRORS.md): selector OTP `input[data-input-otp]` (KHÔNG phải
+  `[data-slot="input-otp"]` — Radix Slot của FormControl ghi đè); e2e local phải
+  `cp .env.example .env` cho từng app trước khi chạy.
+- e2e chromium: web 20/20 (gồm 6 OTP), carbon 5/5.

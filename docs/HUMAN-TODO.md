@@ -5,6 +5,21 @@
 > gì). Chỉ khi bạn tắt auto-build (mục 1) thì luồng deploy mới chuyển sang
 > wrangler của `.github/workflows/deploy.yml`.
 
+## 0. XÁC NHẬN CI ACTIONS XANH (làm trước tiên — workflow chạy lần đầu)
+
+Máy dev không có `gh` CLI → agent không xem được kết quả run. Mở
+`https://github.com/msci2026vn/mau-demo-fe-vite/actions` (và repo BE) → xem 2 run
+mới nhất (`CI`, `Deploy`) XANH. Đã review tĩnh + mô phỏng local:
+`bash -e` block "Prepare env" an toàn khi thiếu vars; asset gitleaks linux 8.30.1
+tồn tại (HTTP 200); `bun install --frozen-lockfile` + `bun run validate` chạy được
+KHÔNG cần `.env`. Rủi ro còn lại chỉ là tên Pages project — nếu khác `web`/`carbon`
+thì set Variables `CF_PAGES_PROJECT_WEB` / `CF_PAGES_PROJECT_CARBON` (mục 2),
+KHÔNG sửa code. Sau khi xanh → xoá branch `feat/core-hardening` +
+`feat/email-otp-verification`.
+
+**Chạy e2e local**: phải `cp apps/web/.env.example apps/web/.env` (và carbon)
+trước, nếu không app throw lúc boot → mọi test báo "element not found" (BUG-007).
+
 ## 1. Cloudflare dashboard — tắt auto-build 2 Pages project (kích hoạt deploy cách B)
 
 Với TỪNG project (web, carbon):
