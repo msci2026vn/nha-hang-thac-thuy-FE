@@ -50,6 +50,12 @@ export {
   useFormField,
 } from "./components/form";
 export { Input } from "./components/input";
+export {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSeparator,
+  InputOTPSlot,
+} from "./components/input-otp";
 export { Label } from "./components/label";
 export {
   Select,
