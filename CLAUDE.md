@@ -3,6 +3,8 @@
 > Primer bắt buộc đọc trước mọi task. Bản đồ + luật ở đây; chi tiết sâu nằm ở
 > `.claude/rules/` (auto-load) và `.claude/skills/<task>/SKILL.md`.
 > **Mọi con số/path trong file này lấy từ code thật trên branch `main`.**
+>
+> Bản giới thiệu cho **người đọc** (ngôn ngữ · tính năng · điểm lưu ý): [`docs/GIOI-THIEU.md`](docs/GIOI-THIEU.md).
 
 ## 1. TL;DR
 
@@ -183,7 +185,7 @@ build/deploy Cloudflare → `build-safety-cloudflare`.
 |---|---|
 | Auth | Cookie Better Auth. `createAppAuthClient` set `fetchOptions.credentials:'include'`; `apiClient` và `sse` cũng vậy. `baseURL` = **gốc BE** (`VITE_API_URL`), Better Auth tự thêm `/api/auth`. |
 | Plugins client | `adminClient({ ac, roles })` + `emailOTPClient()` — mirror `admin()` + `emailOTP()` bên BE. |
-| Access control | `packages/auth/src/access-control.ts` **phải giống hệt** BE `src/lib/access-control.ts`. Hiện **khớp 100%** (copy tay). Chỉ có 2 role: `admin`, `user`. |
+| Access control | **Phần khai báo** (`statement`/`ac`/`roles`/`AppRole`) ở `packages/auth/src/access-control.ts` **phải giống hệt** BE `src/lib/access-control.ts`. Hiện **khớp 100%** (copy tay; chỉ khác comment). Chỉ có 2 role: `admin`, `user`. |
 | CORS/CSRF | BE `TRUSTED_ORIGINS` phải chứa origin FE (nuôi cả `cors`, `csrf`, `trustedOrigins`). Thiếu = cookie không được set. |
 | Realtime | `GET ${VITE_API_URL}/api/events`, auth bằng cookie (dùng `@microsoft/fetch-event-source`, **không** `EventSource` — native không gửi cookie). Kênh `sse:user:{id}`, heartbeat `ping` ~20s. **At-most-once** → `onReconnect` phải `invalidateQueries` (refetch bù). Fatal 401/403 → abort + đá `/login`. |
 | API | Plain fetch qua `apiClient`. `rpc.ts` = scaffold. |
