@@ -19,6 +19,15 @@
   **không có sudo** → `pnpm exec playwright test` KHÔNG chạy được tại đây (fail-env, không phải lỗi
   test). Đã verify gián tiếp: preview serve đúng app + /locales không cần BE. CI cài
   `playwright install --with-deps chromium` nên E2E chạy trong CI. Local: `sudo pnpm exec playwright install-deps chromium` rồi `pnpm test:e2e`.
+- **[e2e][worktree][fail-env 2026-07-10]** Chạy `playwright test` trong một **git worktree**
+  (vd `fe-hardening/`) → **TOÀN BỘ test timeout**, trông y hệt "code hỏng". Thực chất: `.env` bị
+  `.gitignore` nên worktree **không** có `apps/web/.env` ⇒ Vite không inline được `VITE_API_URL` ⇒
+  `loadEnv()` (`src/lib/env.ts`) throw `Invalid environment variables` ⇒ React không mount ⇒ trang
+  trắng ⇒ mọi locator/`toHaveURL` đều timeout (kể cả test guard chỉ kiểm redirect).
+  **Cách nhận diện (đừng đoán):** grep `dist/assets` — có chuỗi `VITE_API_URL` và
+  `Invalid environment variables`, nhưng **KHÔNG** có phép gán `"VITE_API_URL":"http://…"`.
+  **Fix:** `cp <repo-chính>/apps/web/.env <worktree>/apps/web/.env` rồi build lại (xoá `dist/` cũ).
+  Verify 2026-07-10: sau khi copy → `e2e/otp.spec.ts` **6/6 pass**, full suite **20/20** (chromium).
 
 ## Đã xử lý (tham khảo nhanh)
 - **[i18n 2026-06-23]** i18next 26 **bỏ `initImmediate`** khỏi InitOptions → gỡ option đó (resources
