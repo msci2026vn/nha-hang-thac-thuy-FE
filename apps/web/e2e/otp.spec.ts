@@ -4,7 +4,13 @@ import { expect, type Page, test } from "@playwright/test";
 // against mocked Better Auth — no backend. Better Auth client calls `/api/auth/*`
 // over @better-fetch; any 2xx JSON = success (error null). We stub the namespace.
 const USER = {
-  user: { id: "u1", email: "user@example.com", name: "Test User", emailVerified: true, role: "user" },
+  user: {
+    id: "u1",
+    email: "user@example.com",
+    name: "Test User",
+    emailVerified: true,
+    role: "user",
+  },
   session: { id: "s1", userId: "u1" },
 };
 
