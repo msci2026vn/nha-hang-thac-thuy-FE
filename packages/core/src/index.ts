@@ -7,7 +7,6 @@ export {
   type RequestOptions,
   setUnauthorizedHandler,
 } from "./api-client";
-export { formatTons, formatVnd, formatVndShort } from "./format";
 export { createQueryClient } from "./query-client";
 export {
   isFatalStatus,
