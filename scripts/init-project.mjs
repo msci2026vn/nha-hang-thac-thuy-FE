@@ -183,11 +183,22 @@ if (!flags.has("--no-git")) {
   log("git init -b main (chưa có remote — xem checklist)");
 }
 
-// ------------------------------------------------------------- 6. pnpm install
+// ------------------------------------------------------------- 6. pnpm install + format
 if (!flags.has("--no-install")) {
   console.log("📦 pnpm install…");
   const r = spawnSync("pnpm", ["install"], { cwd: ROOT, stdio: "inherit", shell: true });
   if (r.status !== 0) console.error("⚠️  pnpm install lỗi — chạy lại tay.");
+  else {
+    // JSON.stringify format khác biome → format lại cho `pnpm validate` xanh.
+    console.log("🎨 biome format (chuẩn hoá file đã sửa)…");
+    spawnSync("pnpm", ["exec", "biome", "check", "--write", "."], {
+      cwd: ROOT,
+      stdio: "ignore",
+      shell: true,
+    });
+  }
+} else {
+  console.log("ℹ️  Nhớ chạy: pnpm install && pnpm exec biome check --write .");
 }
 
 // ------------------------------------------------------------- 7. checklist tay
