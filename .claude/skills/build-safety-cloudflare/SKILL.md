@@ -82,3 +82,14 @@ không chuyển sang Git integration được — một chiều).
 3. Tạo 2 Pages project (hoặc đổi `CF_PAGES_PROJECT_*` vars), thêm secrets
    CLOUDFLARE_*, tắt auto-build trên dashboard.
 4. Chạy sabotage test 1 lần để tin hệ thống còn sống.
+
+## Điểm mới 2026 (Vite 8 · Cloudflare Workers · Biome 2)
+
+- **Vite 8 hiện hành** (repo `^8.0.16`, bundler rolldown): nâng **có kiểm soát** — đọc migration guide trước,
+  đừng nâng mù. Vite 7+ cần **Node ≥20.19** (pin `.nvmrc`) — Node cũ hơn chết ngay từ `install`.
+- **Cloudflare khuyến nghị Workers static assets cho project MỚI** (không phải Pages): `wrangler.jsonc`
+  `assets.not_found_handling: "single-page-application"` (SPA fallback) + `run_worker_first: ["/api/*"]` +
+  `.assetsignore` (`_headers`/`_redirects` vẫn chạy). **Pages hiện tại của repo này GIỮ NGUYÊN — không cần vội
+  migrate** (`wrangler pages deploy` chỉ bị nudge sang `wrangler deploy`).
+- **Biome 2 `noFloatingPromises` type-aware KHÔNG cần tsc** → bật để honest-build bắt "quên await" ngay lúc lint
+  (mảnh ghép honest build, bắt ~75–85% case). Monorepo nested config: `"extends": ["//"]` per-package.
