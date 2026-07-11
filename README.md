@@ -44,20 +44,18 @@ mau-demo-fe-vite/                 # turbo root (pnpm workspaces)
 
 Mục tiêu: dự án mới chỉ cần **copy → đổi danh tính → nối BE → chạy**.
 
-**1. Lấy code** (không kèm git history của template):
+**1. Lấy code + init** (không kèm git history của template):
 ```bash
 npx degit msci2026vn/mau-demo-fe-vite my-app && cd my-app
-git init && git add -A && git commit -m "chore: init from mau-demo-fe-vite"
-# (hoặc: copy thư mục rồi xoá .git/)
+node scripts/init-project.mjs my-app
+# Script tự: xoá app demo carbon + wiring · đổi tên · sinh apps/web/.env ·
+# git init · pnpm install · in checklist việc tay. Cờ: --keep-demo nếu muốn giữ demo.
 ```
 
-**2. Cài + chạy:**
+**2. Chạy:**
 ```bash
-pnpm install
-cp apps/web/.env.example apps/web/.env        # bắt buộc: VITE_API_URL, VITE_APP_NAME…
-cp apps/carbon/.env.example apps/carbon/.env  # nếu chạy app carbon
-pnpm dev            # cả 2 app (turbo) · web: 5173 · carbon: 5174
-pnpm dev:web        # chỉ app web
+pnpm dev:web        # app web: http://localhost:5173
+pnpm validate && pnpm build   # gate + honest build
 ```
 
 **3. Đổi danh tính** — phần lớn rebrand chỉ cần đổi `VITE_APP_NAME`:

@@ -275,20 +275,32 @@ Chi tiết: **`ERRORS.md`** (root — known issues hiện hành: KI-1…5, BUG-0
 
 ## 12. Degit sang dự án mới
 
-1. `package.json:2` — đổi root name `mau-demo-fe-vite`. **Giữ nguyên `@repo/*`** (đổi = ripple mọi import + turbo filter).
-2. **Xoá `apps/carbon`** (+ workspace, + `CF_PAGES_PROJECT_CARBON`/`SENTRY_PROJECT_CARBON`/`VITE_SENTRY_DSN_CARBON`
-   trong `deploy.yml`, + job e2e matrix `carbon` trong `ci.yml`).
-3. `cp apps/web/.env.example apps/web/.env` rồi đổi:
-   - `VITE_API_URL` = URL BE.
-   - `VITE_APP_NAME` = tên app (**1 knob** đổi cả brand UI lẫn `<title>`; nhớ sửa cả `.default(...)` trong
-     `apps/web/src/lib/env.ts` và fallback trong `e2e/smoke.spec.ts`).
-   - `VITE_SENTRY_DSN` (trống = tắt).
-4. `apps/web/src/config/site.ts` — tagline, nav. `apps/web/public/favicon.svg` — thay icon.
-5. `apps/web/deploy/nginx.conf:46` — **bắt buộc** đổi `connect-src ... https://api.example.com` sang origin BE thật.
-   Nếu sửa script FOUC trong `index.html` thì regenerate hash `script-src 'sha256-...'`.
-6. `README.md` — badge CI + slug `msci2026vn/mau-demo-fe-vite`.
-7. GitHub: thêm Secrets/Variables ở §11. Cloudflare: tạo Pages project + tắt auto-build.
-8. BE tương ứng: `BETTER_AUTH_SECRET` mới, `TRUSTED_ORIGINS` chứa origin FE, `BETTER_AUTH_URL` == `VITE_API_URL`.
+**Bước 1 — BẮT BUỘC, trước mọi việc khác** (rule `new-project.md` auto-load sẽ nhắc):
+
+```bash
+npx degit <template-repo> <ten-du-an>-fe && cd <ten-du-an>-fe
+node scripts/init-project.mjs <ten-du-an>     # KHÔNG chạy trên repo mẫu (script tự guard)
+```
+
+Script tự làm: xoá `apps/carbon` + wiring (root script `dev:carbon`, turbo `SENTRY_PROJECT_CARBON`,
+matrix e2e trong `ci.yml`, step deploy carbon + env `*_CARBON` trong `deploy.yml`) → đổi root name
++ README → sinh `apps/web/.env` (`VITE_APP_NAME` theo tên dự án) → reset git → `pnpm install` →
+in checklist việc tay. Cờ: `--keep-demo` · `--no-install` · `--no-git`.
+
+**Bảng CHỖ CẦN THAY** — script làm ✅, người/agent làm ✋:
+
+| Nhóm | Chỗ thay | Ai |
+|---|---|---|
+| Danh tính | root `package.json` `name` (**GIỮ `@repo/*`** — đổi = ripple mọi import + turbo filter) | ✅ script |
+| Danh tính | `VITE_APP_NAME` trong `apps/web/.env` (1 knob = brand UI + `<title>`); `.default(...)` trong `apps/web/src/lib/env.ts` + fallback `e2e/smoke.spec.ts` nếu muốn default mới | ✅ env / ✋ default |
+| Danh tính | `apps/web/src/config/site.ts` (tagline, nav) + `public/favicon.svg`; README mô tả; docs còn nhắc carbon | ✋ |
+| Secret | `VITE_SENTRY_DSN` (tạo project Sentry MỚI, trống = tắt); GitHub secrets `SENTRY_AUTH_TOKEN`, `VITE_SENTRY_DSN_WEB` | ✋ |
+| Hạ tầng | `VITE_API_URL` = URL BE (dev đã đúng localhost:3000; prod qua GitHub Variables) | ✋ khi lên prod |
+| Hạ tầng | `apps/web/deploy/nginx.conf:46` — `connect-src https://api.example.com` → origin BE thật (không đổi = fetch/SSE bị CSP chặn); sửa FOUC script thì regenerate hash sha256 | ✋ |
+| Hạ tầng | Cloudflare Pages: tạo project + **tắt Automatic deployments**; secrets `CLOUDFLARE_API_TOKEN`/`ACCOUNT_ID`, var `CF_PAGES_PROJECT_WEB` | ✋ |
+| Git | `rm -rf .git && git init -b main`; repo GitHub mới + `git remote add` + push | ✅ init / ✋ remote |
+| CI/CD | Bật Renovate, cài gitleaks binary, xem run CI đầu xanh | ✋ |
+| BE cặp đôi | Repo BE degit riêng + chạy init-project bên đó: `BETTER_AUTH_SECRET` MỚI, `TRUSTED_ORIGINS` ⊇ origin FE, `BETTER_AUTH_URL` == `VITE_API_URL`; **access-control 2 repo mirror** | ✋ |
 
 → Xong: **auth (login + sign-up + OTP verify + forgot/reset), admin panel + RBAC, role-panel, i18n,
 Sentry, honest build, gitleaks chạy sẵn từ ngày 1.** Việc con người còn lại: `docs/HUMAN-TODO.md`.
