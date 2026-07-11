@@ -171,12 +171,12 @@ Unit test thì vẫn xanh (nó tự bơm biến), nên đừng lấy `pnpm test`
 ### 3.3. FE không đăng nhập được? Lỗi nằm ở BE
 
 BE đọc biến `TRUSTED_ORIGINS` để cấu hình **cùng lúc** CORS, CSRF và `trustedOrigins` của Better Auth.
-Mà `.env.example` của BE mặc định chỉ ghi `http://localhost:3000` — **thiếu origin của FE**.
-
-Hậu quả: cookie không bao giờ được lưu, đăng nhập/SSE/mọi API đều fail. Sửa bên BE:
+`.env.example` của BE mặc định đã chứa origin FE dev (`http://localhost:5173,http://localhost:5174`),
+nhưng nếu FE của bạn chạy ở origin khác mà bên BE không cập nhật theo thì cookie không bao giờ
+được lưu, đăng nhập/SSE/mọi API đều fail. Sửa bên BE:
 
 ```bash
-TRUSTED_ORIGINS=http://localhost:5173,http://localhost:5174
+TRUSTED_ORIGINS=<origin FE thật, phân cách bằng dấu phẩy>
 ```
 
 ### 3.4. Tài liệu cũ trong repo nói sai, tin code

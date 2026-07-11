@@ -158,8 +158,9 @@ Unit test vẫn xanh vì `vite.config.ts` inject `test.env.VITE_API_URL`.
 Biến `VITE_*`: **bắt buộc** `VITE_API_URL` (url). Có default: `VITE_APP_NAME` (`"Mau Demo FE"`),
 `VITE_ENABLE_DEVTOOLS` (`"true"`). Optional: `VITE_SENTRY_DSN` (trống = Sentry tắt).
 
-⚠️ Muốn login/SSE chạy thật: BE phải có origin FE trong `TRUSTED_ORIGINS`
-(`.env.example` của BE mặc định **chỉ có** `http://localhost:3000` → phải thêm `http://localhost:5173`).
+⚠️ Muốn login/SSE chạy thật: BE phải có origin FE trong `TRUSTED_ORIGINS`.
+`.env.example` của BE mặc định đã có `http://localhost:5173,http://localhost:5174` —
+đổi port/origin FE thì phải sửa theo bên BE.
 
 ## 8. Mở rộng & contract BE↔FE
 
