@@ -136,8 +136,13 @@ if (!flags.has("--keep-demo")) {
       .replace("ở cả 2 Pages project", "ở Pages project");
   });
 
-  // comment nhắc carbon trong config web
-  editFile("apps/web/playwright.config.ts", (s) => s.replace(/ *\/\/.*apps\/carbon.*\n/, ""));
+  // comment nhắc carbon trong config web (dòng comment `//` hoặc ` * ` trong block)
+  editFile("apps/web/playwright.config.ts", (s) =>
+    s
+      .split("\n")
+      .filter((l) => !(l.includes("apps/carbon") && /^\s*(\/\/|\*)/.test(l)))
+      .join("\n"),
+  );
   log("gỡ wiring carbon (package.json, turbo.json, ci.yml, deploy.yml)");
 }
 
