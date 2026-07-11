@@ -6,6 +6,21 @@
 >
 > Bản giới thiệu cho **người đọc** (ngôn ngữ · tính năng · điểm lưu ý): [`docs/GIOI-THIEU.md`](docs/GIOI-THIEU.md).
 
+## 0. 4 LUẬT VÀNG (đọc trước — chi tiết ở skill tương ứng)
+
+1. **State = category-first.** Mỗi loại state một công cụ, cấm trộn: **server state → TanStack Query (LUÔN,
+   không copy vào Zustand)** · form → RHF+Zod · URL/filter/shareable → search params · UI cục bộ → useState ·
+   UI toàn cục → Zustand. Test: "paste link phải ra đúng view" mà lưu Zustand = sai layer. → skill **`state-management`**.
+2. **API error envelope nhất quán (contract từ BE) → FE fail-closed.** `apiClient` đã bọc `ApiError`
+   (`.status`, `.retryAfterMs`); 401→`/login`, 503→backoff **tự xử** — đừng làm lại. Lỗi kiểm quyền/session =
+   coi như **KHÔNG có quyền** (`sessionQueryOptions` catch→null), không render tạm. → skill **`error-handling-fe`**.
+3. **Realtime/session là eventual (hệ quả cluster=stateless bên BE).** BE không giữ state RAM ⇒ SSE
+   **at-most-once** + cookie-cache revocation window ⇒ FE `onReconnect` phải `invalidateQueries` (refetch-bù),
+   KHÔNG giả định event/session tức thời. → skill **`consume-sse`** / `error-handling-fe`.
+4. **Đo trước, tối ưu đúng chỗ.** `pnpm build` (honest) là bằng chứng build DUY NHẤT; đo Web Vitals + bundle
+   budget trước khi tối ưu; có React Compiler thì **ngừng rải memo tay**. Phân biệt pass thật/skip/fail-env
+   (WSL, thiếu `.env`). → skill **`testing-fe`** / `build-safety-cloudflare`.
+
 ## 1. TL;DR
 
 Frontend template production-grade: **pnpm + Turbo monorepo**, React 19 + Vite 8 (rolldown),
@@ -220,9 +235,25 @@ frontmatter**. Key Claude Code tài liệu hoá để scope theo path là `paths
 - Cả `.claude/rules/*` lẫn skill `commit-push` còn trỏ path thời single-app (`src/features/...`). Đọc như
   path **trong 1 app** (`apps/web/src/...`).
 
-**Skills** (`.claude/skills/`, 13): `new-feature` `new-route` `new-component` `new-form` `protect-route`
-`connect-api` `consume-sse` `add-store` `add-i18n` `sentry-frontend` `build-safety-cloudflare`
-`supply-chain-guard` `commit-push`.
+**Skills** (`.claude/skills/`, 20 — đọc `SKILL.md` trước khi code). Hai lớp:
+
+**(a) Decision skills — bản đồ tri thức 2026** (chọn *phương án*):
+
+| Skill | Khi nào dùng (trigger) |
+|---|---|
+| `state-management` ⭐ | dùng Query hay Zustand, lưu data ở đâu, URL state, re-render nhiều lần |
+| `forms-rhf-zod` ⭐ | tạo form, validate, lỗi type zodResolver, "expected a Zod schema", nhập số ra NaN |
+| `error-handling-fe` ⭐ | xử lý lỗi API, error boundary, 401/503, fail-closed, SSE mất event |
+| `testing-fe` ⭐ | vitest/playwright, test đỏ mà code đúng, worker timeout, mock đăng nhập |
+| `styling-tailwind` | Tailwind v4, dark mode, class bị mất/purge, `@source` monorepo |
+| `i18n-frontend` | thêm ngôn ngữ, namespace, useTranslation, format theo locale |
+| `components-a11y` | shadcn/Radix, dialog/dropdown, a11y, biome a11y, Slot data-slot |
+
+**(b) Task skills — thao tác cơ học** (decision-skill ở trên là "chủ" cho phương án):
+
+`new-feature` `new-route` `new-component` `new-form` `protect-route` `connect-api` `consume-sse` `add-store`
+`add-i18n` `sentry-frontend` `build-safety-cloudflare` `supply-chain-guard` `commit-push`.
+(Routing: `tanstack-router` **không tách skill riêng** — `new-route` + `.claude/rules/routing.md` đã đủ.)
 
 **Hooks** (`.claude/settings.json`): `post-edit.sh` (biome format file vừa sửa) · `pre-commit-validate.sh`
 (chặn `git commit` nếu `pnpm validate` fail) · `session-start.sh`. `permissions.allow` **không** có
