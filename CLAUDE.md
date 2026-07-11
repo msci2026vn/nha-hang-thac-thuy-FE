@@ -291,7 +291,3 @@ Chi tiết: **`ERRORS.md`** (root — known issues hiện hành: KI-1…5, BUG-0
 
 → Xong: **auth (login + sign-up + OTP verify + forgot/reset), admin panel + RBAC, role-panel, i18n,
 Sentry, honest build, gitleaks chạy sẵn từ ngày 1.** Việc con người còn lại: `docs/HUMAN-TODO.md`.
-
----
-*Tài liệu cũ `docs/TAI_LIEU_HD_FE_MAU.md` đã LẠC HẬU (viết thời single-app, trước monorepo/OTP/panel/hardening) —
-chỉ đọc để tra lịch sử, không dùng làm nguồn sự thật.*

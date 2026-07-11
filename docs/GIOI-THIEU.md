@@ -248,6 +248,3 @@ pnpm test:e2e       # e2e (cần .env)
 Đi sâu hơn: [`CLAUDE.md`](../CLAUDE.md) (bản đồ + luật) · `.claude/skills/` (quy trình theo từng
 loại task) · [`docs/ADD-NEW-PANEL.md`](ADD-NEW-PANEL.md) · [`docs/HUMAN-TODO.md`](HUMAN-TODO.md)
 (việc con người phải tự làm: bật secrets, tắt auto-build trên Cloudflare…).
-
-> Tài liệu `docs/TAI_LIEU_HD_FE_MAU.md` là bản **cũ, đã lạc hậu** (viết thời còn một app, chưa có
-> monorepo/OTP/panel/hardening). Chỉ dùng để tra lịch sử.
