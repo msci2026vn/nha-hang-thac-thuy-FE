@@ -6,6 +6,8 @@ import { defineAppConfig } from "@repo/config/vite";
 export default defineAppConfig({
   srcDir: fileURLToPath(new URL("./src", import.meta.url)),
   port: 5173,
+  // D-052: SW prompt-mode → toast "Có phiên bản mới — Tải lại" (update-toast.tsx).
+  pwa: true,
   // CI deploy.yml cấp SENTRY_PROJECT_WEB (+ SENTRY_AUTH_TOKEN/SENTRY_ORG) để
   // upload source map. Local không set → không sinh/không upload map.
   sentryProject: process.env.SENTRY_PROJECT_WEB,

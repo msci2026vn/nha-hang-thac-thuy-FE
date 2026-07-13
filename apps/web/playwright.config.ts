@@ -22,6 +22,9 @@ export default defineConfig({
     locale: "vi-VN",
     colorScheme: "light",
     trace: "on-first-retry",
+    // D-052: dist giờ có service worker (vite-plugin-pwa). Block trong e2e để
+    // page.route mock không bị SW cache/fetch qua mặt — SW test riêng bằng tay.
+    serviceWorkers: "block",
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },

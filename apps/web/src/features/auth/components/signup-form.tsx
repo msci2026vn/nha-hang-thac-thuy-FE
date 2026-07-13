@@ -20,15 +20,17 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { signUp } from "@/lib/auth-client";
+import { useValidationLimits } from "@/lib/validation-limits";
 import { makeSignupSchema, type SignupInput } from "../schemas/signup-schema";
 
 export function SignupForm() {
   const navigate = useNavigate();
   const { t } = useTranslation("auth");
+  const limits = useValidationLimits();
   const [submitting, setSubmitting] = useState(false);
 
   const form = useForm<SignupInput>({
-    resolver: zodResolver(useMemo(() => makeSignupSchema(t), [t])),
+    resolver: zodResolver(useMemo(() => makeSignupSchema(t, limits), [t, limits])),
     defaultValues: { name: "", email: "", password: "" },
   });
 

@@ -10,8 +10,16 @@ describe("loginSchema", () => {
     expect(result.success).toBe(true);
   });
 
-  it("rejects a short password", () => {
+  // D-052: login không lặp ngưỡng độ dài của BE (Better Auth không validate
+  // minPasswordLength ở sign-in) — mật khẩu ngắn vẫn được gửi đi để BE trả
+  // "sai email hoặc mật khẩu", thay vì FE chặn bằng ngưỡng tự bịa.
+  it("accepts a short password (length rules belong to sign-up/reset)", () => {
     const result = loginSchema.safeParse({ email: "a@b.com", password: "123" });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects an empty password", () => {
+    const result = loginSchema.safeParse({ email: "a@b.com", password: "" });
     expect(result.success).toBe(false);
   });
 

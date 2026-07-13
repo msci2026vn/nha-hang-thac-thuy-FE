@@ -12,6 +12,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { VitePWA } from "vite-plugin-pwa";
 import { configDefaults } from "vitest/config";
 
 /**
@@ -26,8 +27,14 @@ import { configDefaults } from "vitest/config";
  * @param {string} [options.sentryProject]  Sentry project slug của app — bật
  *                 upload source map khi CÓ kèm env SENTRY_AUTH_TOKEN (CI build).
  *                 Thiếu 1 trong 2 → không sinh map, không upload.
+ * @param {boolean} [options.pwa]  Bật service worker (vite-plugin-pwa, D-052).
+ *                 registerType "prompt" CÓ CHỦ ĐÍCH: SW mới đứng chờ (waiting)
+ *                 → `onNeedRefresh` bắn → app hiện toast "Có phiên bản mới —
+ *                 Tải lại" (components/update-toast.tsx). KHÔNG đổi sang
+ *                 "autoUpdate": nó tự reload IM LẶNG (mất form state) và
+ *                 onNeedRefresh không bao giờ bắn — user không được BIẾT.
  */
-export function defineAppConfig({ srcDir, port = 5173, test = {}, sentryProject }) {
+export function defineAppConfig({ srcDir, port = 5173, test = {}, sentryProject, pwa = false }) {
   // Upload source map chỉ ở CI có token (deploy.yml). Local build thường: tắt.
   const sentryUpload = Boolean(process.env.SENTRY_AUTH_TOKEN && sentryProject);
   return defineConfig({
@@ -41,6 +48,22 @@ export function defineAppConfig({ srcDir, port = 5173, test = {}, sentryProject 
       }),
       react(),
       tailwindcss(),
+      // PWA (D-052): CHỈ để user được BÁO khi có bản deploy mới (không im lặng
+      // để họ gặp asset 404 rồi tưởng app hỏng). SW precache js/css/html nên
+      // asset cũ vẫn phục vụ được cho tới khi user bấm "Tải lại".
+      ...(pwa
+        ? [
+            VitePWA({
+              registerType: "prompt",
+              // Không cần manifest cài-app; mục tiêu chỉ là update-notify.
+              manifest: false,
+              workbox: {
+                globPatterns: ["**/*.{js,css,html,svg,woff2}"],
+                // .map (nếu có) và ảnh lớn không precache — tiết kiệm băng thông.
+              },
+            }),
+          ]
+        : []),
       // Sentry plugin PHẢI đứng CUỐI mảng plugins (yêu cầu @sentry/vite-plugin).
       // Map upload xong bị XOÁ khỏi dist (filesToDeleteAfterUpload) → deploy
       // không bao giờ ship .map public.

@@ -13,6 +13,12 @@ export interface DefineAppConfigOptions {
    * SENTRY_AUTH_TOKEN (CI build). Thiếu 1 trong 2 → không sinh/không upload map.
    */
   sentryProject?: string | undefined;
+  /**
+   * Bật service worker (vite-plugin-pwa, D-052). registerType "prompt" CÓ CHỦ
+   * ĐÍCH: SW mới đứng chờ → onNeedRefresh bắn → toast "Có phiên bản mới — Tải
+   * lại". KHÔNG đổi sang "autoUpdate" (tự reload im lặng, user không được báo).
+   */
+  pwa?: boolean;
 }
 
 export declare function defineAppConfig(options: DefineAppConfigOptions): UserConfig;

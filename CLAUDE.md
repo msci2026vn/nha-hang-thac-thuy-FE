@@ -54,6 +54,7 @@ xoá khi degit). 5 package dùng chung ở `packages/*`.
 | i18n | `i18next` / `react-i18next` | `^26.3.1` / `^17.0.8` | `apps/web` |
 | TS | `typescript` | `^6.0.3` | `apps/web` |
 | Test | `vitest` / `@playwright/test` | `^4.1.9` / `^1.61.0` | `apps/web` |
+| PWA (update toast) | `vite-plugin-pwa` | `^1.3.0` | `packages/config` (preset) + `apps/web` (types) |
 | Lint | `@biomejs/biome` | `^2.5.0` | root |
 
 `zustand` (`^5.0.14`) **chỉ có** ở `apps/carbon` + `packages/ui`; `apps/web` **không** khai zustand
@@ -119,6 +120,7 @@ Trong mỗi app: `app/` = tầng compose (router, routes, provider) → `feature
 | SSE consumer | `@repo/core` `useServerEvents` → skill `consume-sse` |
 | Sentry | `apps/*/src/instrument.ts` (import **đầu tiên** ở `main.tsx`) |
 | i18n vi/en + dark mode | `@repo/i18n`, `@repo/ui` theme-store (localStorage `ui-theme`) |
+| **Toast "Có phiên bản mới — Tải lại"** (SW prompt) | `components/update-toast.tsx` (useRegisterSW), mount ở `provider.tsx`; bật qua `pwa: true` trong `vite.config.ts` (chỉ `apps/web`). KHÔNG đổi sang `autoUpdate` — onNeedRefresh sẽ không bắn, user không được báo (D-052) |
 
 **Sentry FE (chính xác)**: chỉ bật khi `import.meta.env.PROD && VITE_SENTRY_DSN`. Init với
 `replayIntegration()`; browser tracing gắn **sau** qua `tanstackRouterBrowserTracingIntegration(router)`
@@ -148,8 +150,9 @@ Source map: `build.sourcemap: 'hidden'` + upload rồi **xoá `.map`** khỏi `d
 10. **Access-control phải mirror BE** (§8).
 11. `routeTree.gen.ts` không sửa tay. `tanstackRouter` plugin trước `react()`.
 12. **No-JWT**: session là cookie Better Auth, `credentials:'include'`. Không lưu token, không silent-refresh.
+13. **Ngưỡng validate = của BE** (D-052): schema đọc `useValidationLimits()` (`GET /api/config/validation`), số ≥ 2 hardcode trong file zod bị `check-validation-parity.mjs` chặn. Copy user-facing không chứa `localhost`/`example.com`/`TODO`/tên template — `check-user-copy.mjs` chặn (allowlist theo giá trị kèm reason).
 
-Gate: `pnpm validate` = `check-host-loaded` + `biome ci .` + `turbo run validate` (typecheck + boundaries).
+Gate: `pnpm validate` = `check-host-loaded` + `check-validation-parity` + `check-user-copy` + `biome ci .` + `turbo run validate` (typecheck + boundaries).
 `pnpm verify` = `validate` + honest build.
 
 ## 7. Chạy dev
@@ -208,6 +211,7 @@ build/deploy Cloudflare → `build-safety-cloudflare`.
 | Lỗi | **401** → `apiClient` xoá session cache + `router.navigate('/login')`. **503** → backoff theo `Retry-After` (tối đa 2 lần). `ApiError` có `.status`, `.retryAfterMs`. |
 | Sentry | DSN tách: FE `VITE_SENTRY_DSN`, BE `SENTRY_DSN`. Trace nối được vì BE `cors.allowHeaders` có `sentry-trace` + `baggage`. |
 | Env phải khớp | FE `VITE_API_URL` == BE `BETTER_AUTH_URL` · origin FE ∈ BE `TRUSTED_ORIGINS` |
+| Validation limits | Ngưỡng validate (password min/max, OTP length) KHÔNG hardcode ở FE — fetch **`GET /api/config/validation`** lúc boot (`apps/web/src/lib/validation-limits.ts`, prefetch ở `provider.tsx`), schema factory nhận `limits`. Fallback duy nhất: `FALLBACK_LIMITS` (allowlisted). Guard: `scripts/check-validation-parity.mjs` (D-052). |
 
 ⚠️ **Version skew**: FE `better-auth ^1.6.20` vs BE `^1.6.23` (cùng dòng 1.6.x). Nâng cấp thì nâng cả hai.
 

@@ -25,19 +25,33 @@ import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+import { useValidationLimits, type ValidationLimits } from "@/lib/validation-limits";
 import { useUserMutations } from "../hooks/use-user-mutations";
 
-/** Narrow translator: just the create-form error keys → message string. */
+/**
+ * Narrow translator: just the create-form error keys → message string.
+ * `values` BẮT BUỘC (không optional) — optional param thêm `undefined` vào args
+ * tuple → TFunction không assignable dưới exactOptionalPropertyTypes (CLAUDE.md §10).
+ */
 type CreateUserMessages = (
-  key: "users.create.errors.name" | "users.create.errors.email" | "users.create.errors.password",
+  key:
+    | "users.create.errors.name"
+    | "users.create.errors.email"
+    | "users.create.errors.password"
+    | "users.create.errors.passwordMax",
+  values: Record<string, unknown>,
 ) => string;
 
-// BE emailAndPassword.minPasswordLength = 12 — mirror it so errors are instant.
-function makeCreateUserSchema(t: CreateUserMessages) {
+// Ngưỡng password từ BE qua useValidationLimits() (D-052) — không mirror số tay.
+function makeCreateUserSchema(t: CreateUserMessages, limits: ValidationLimits) {
+  const { minLength, maxLength } = limits.password;
   return z.object({
-    name: z.string().min(1, { error: t("users.create.errors.name") }),
-    email: z.email({ error: t("users.create.errors.email") }),
-    password: z.string().min(12, { error: t("users.create.errors.password") }),
+    name: z.string().min(1, { error: t("users.create.errors.name", {}) }),
+    email: z.email({ error: t("users.create.errors.email", {}) }),
+    password: z
+      .string()
+      .min(minLength, { error: t("users.create.errors.password", { min: minLength }) })
+      .max(maxLength, { error: t("users.create.errors.passwordMax", { max: maxLength }) }),
     role: z.enum(["user", "admin"]),
   });
 }
@@ -49,8 +63,9 @@ export function CreateUserDialog() {
   const [open, setOpen] = useState(false);
   const mutations = useUserMutations();
 
+  const limits = useValidationLimits();
   const form = useForm<CreateUserInput>({
-    resolver: zodResolver(useMemo(() => makeCreateUserSchema(t), [t])),
+    resolver: zodResolver(useMemo(() => makeCreateUserSchema(t, limits), [t, limits])),
     defaultValues: { name: "", email: "", password: "", role: "user" },
   });
 
@@ -108,7 +123,9 @@ export function CreateUserDialog() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("users.create.password")}</FormLabel>
+                  <FormLabel>
+                    {t("users.create.password", { min: limits.password.minLength })}
+                  </FormLabel>
                   <FormControl>
                     <Input type="password" autoComplete="new-password" {...field} />
                   </FormControl>

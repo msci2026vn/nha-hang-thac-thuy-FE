@@ -4,7 +4,9 @@
     "sessions": "Phiên đăng nhập",
     "settings": "Cài đặt"
   },
-  "errors": { "generic": "Có lỗi xảy ra. Thử lại." },
+  "errors": {
+    "generic": "Có lỗi xảy ra. Thử lại."
+  },
   "overview": {
     "title": "Tổng quan quản trị",
     "description": "Số liệu người dùng từ Better Auth admin API.",
@@ -32,7 +34,10 @@
       "status": "Trạng thái",
       "actions": "Thao tác"
     },
-    "status": { "active": "Hoạt động", "banned": "Bị khoá" },
+    "status": {
+      "active": "Hoạt động",
+      "banned": "Bị khoá"
+    },
     "actions": {
       "menu": "Thao tác với {{email}}",
       "setRole": "Đổi vai trò",
@@ -78,14 +83,15 @@
       "description": "Tài khoản tạo bởi admin — email coi như đã xác minh.",
       "name": "Tên",
       "email": "Email",
-      "password": "Mật khẩu (≥ 12 ký tự)",
+      "password": "Mật khẩu (≥ {{min}} ký tự)",
       "role": "Vai trò",
       "submit": "Tạo",
       "submitting": "Đang tạo…",
       "errors": {
         "name": "Nhập tên",
         "email": "Email không hợp lệ",
-        "password": "Mật khẩu tối thiểu 12 ký tự"
+        "password": "Mật khẩu tối thiểu {{min}} ký tự",
+        "passwordMax": "Mật khẩu tối đa {{max}} ký tự"
       }
     }
   },

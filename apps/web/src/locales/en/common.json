@@ -1,8 +1,19 @@
 {
-  "nav": { "home": "Home", "dashboard": "Dashboard" },
-  "theme": { "toggle": "Toggle light/dark theme" },
-  "language": { "label": "Language" },
-  "userMenu": { "login": "Sign in", "logout": "Sign out", "panel": "Control panel" },
+  "nav": {
+    "home": "Home",
+    "dashboard": "Dashboard"
+  },
+  "theme": {
+    "toggle": "Toggle light/dark theme"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "userMenu": {
+    "login": "Sign in",
+    "logout": "Sign out",
+    "panel": "Control panel"
+  },
   "health": {
     "checking": "BE: checking…",
     "disconnected": "BE: disconnected",
@@ -35,18 +46,34 @@
     "ctaDashboard": "Open Dashboard (protected)",
     "ctaLogin": "Sign in",
     "stack": {
-      "router": { "title": "TanStack Router", "desc": "File-based, type-safe, Zod search params." },
+      "router": {
+        "title": "TanStack Router",
+        "desc": "File-based, type-safe, Zod search params."
+      },
       "query": {
         "title": "TanStack Query v5",
         "desc": "Server state, query key factory, queryOptions."
       },
-      "auth": { "title": "Better Auth", "desc": "Session cookie, credentials:'include'." },
-      "sse": { "title": "SSE", "desc": "fetch-event-source + catch-up refetch (at-most-once)." },
+      "auth": {
+        "title": "Better Auth",
+        "desc": "Session cookie, credentials:'include'."
+      },
+      "sse": {
+        "title": "SSE",
+        "desc": "fetch-event-source + catch-up refetch (at-most-once)."
+      },
       "styling": {
         "title": "Tailwind v4 + shadcn",
         "desc": "CSS-first OKLCH, you own the component code."
       },
-      "forms": { "title": "RHF + Zod", "desc": "Type-safe forms validated with Zod." }
+      "forms": {
+        "title": "RHF + Zod",
+        "desc": "Type-safe forms validated with Zod."
+      }
     }
+  },
+  "update": {
+    "available": "A new version is available",
+    "reload": "Reload"
   }
 }

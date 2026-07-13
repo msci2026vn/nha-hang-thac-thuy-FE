@@ -23,6 +23,7 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { emailOtp } from "@/lib/auth-client";
+import { useValidationLimits } from "@/lib/validation-limits";
 import { makeResetSchema, type ResetInput } from "../schemas/otp-schema";
 
 const RESEND_COOLDOWN_S = 60;
@@ -30,11 +31,12 @@ const RESEND_COOLDOWN_S = 60;
 export function ResetPasswordForm({ email }: { email: string }) {
   const navigate = useNavigate();
   const { t } = useTranslation("auth");
+  const limits = useValidationLimits();
   const [submitting, setSubmitting] = useState(false);
   const [cooldown, setCooldown] = useState(0);
 
   const form = useForm<ResetInput>({
-    resolver: zodResolver(useMemo(() => makeResetSchema(t), [t])),
+    resolver: zodResolver(useMemo(() => makeResetSchema(t, limits), [t, limits])),
     defaultValues: { otp: "", password: "" },
   });
 
@@ -89,14 +91,16 @@ export function ResetPasswordForm({ email }: { email: string }) {
                   <FormItem className="flex flex-col items-center">
                     <FormLabel className="self-start">{t("reset.otp")}</FormLabel>
                     <FormControl>
-                      <InputOTP maxLength={6} value={field.value} onChange={field.onChange}>
+                      <InputOTP
+                        maxLength={limits.otp.length}
+                        value={field.value}
+                        onChange={field.onChange}
+                      >
                         <InputOTPGroup>
-                          <InputOTPSlot index={0} />
-                          <InputOTPSlot index={1} />
-                          <InputOTPSlot index={2} />
-                          <InputOTPSlot index={3} />
-                          <InputOTPSlot index={4} />
-                          <InputOTPSlot index={5} />
+                          {Array.from({ length: limits.otp.length }, (_, i) => (
+                            // biome-ignore lint/suspicious/noArrayIndexKey: vị trí slot chính là identity — list tĩnh, không reorder
+                            <InputOTPSlot key={i} index={i} />
+                          ))}
                         </InputOTPGroup>
                       </InputOTP>
                     </FormControl>

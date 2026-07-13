@@ -4,7 +4,9 @@
     "sessions": "Sessions",
     "settings": "Settings"
   },
-  "errors": { "generic": "Something went wrong. Try again." },
+  "errors": {
+    "generic": "Something went wrong. Try again."
+  },
   "overview": {
     "title": "Admin overview",
     "description": "User metrics from the Better Auth admin API.",
@@ -32,7 +34,10 @@
       "status": "Status",
       "actions": "Actions"
     },
-    "status": { "active": "Active", "banned": "Banned" },
+    "status": {
+      "active": "Active",
+      "banned": "Banned"
+    },
     "actions": {
       "menu": "Actions for {{email}}",
       "setRole": "Set role",
@@ -78,14 +83,15 @@
       "description": "Admin-created account — email counts as verified.",
       "name": "Name",
       "email": "Email",
-      "password": "Password (≥ 12 chars)",
+      "password": "Password (≥ {{min}} chars)",
       "role": "Role",
       "submit": "Create",
       "submitting": "Creating…",
       "errors": {
         "name": "Enter a name",
         "email": "Invalid email",
-        "password": "Minimum 12 characters"
+        "password": "Minimum {{min}} characters",
+        "passwordMax": "Maximum {{max}} characters"
       }
     }
   },

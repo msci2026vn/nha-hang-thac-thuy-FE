@@ -19,7 +19,9 @@
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
     "guard:host-loaded": "node scripts/check-host-loaded.mjs",
-    "validate": "node scripts/check-host-loaded.mjs && biome ci . && turbo run validate",
+    "guard:validation-parity": "node scripts/check-validation-parity.mjs",
+    "guard:user-copy": "node scripts/check-user-copy.mjs",
+    "validate": "node scripts/check-host-loaded.mjs && node scripts/check-validation-parity.mjs && node scripts/check-user-copy.mjs && biome ci . && turbo run validate",
     "verify": "pnpm run validate && pnpm run build",
     "prepare": "lefthook install"
   },

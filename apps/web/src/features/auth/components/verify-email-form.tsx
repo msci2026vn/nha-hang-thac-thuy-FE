@@ -23,6 +23,7 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { emailOtp, getSession } from "@/lib/auth-client";
+import { useValidationLimits } from "@/lib/validation-limits";
 import { makeVerifyOtpSchema, type VerifyOtpInput } from "../schemas/otp-schema";
 
 const RESEND_COOLDOWN_S = 60;
@@ -34,8 +35,9 @@ export function VerifyEmailForm({ email }: { email: string }) {
   const [submitting, setSubmitting] = useState(false);
   const [cooldown, setCooldown] = useState(0);
 
+  const limits = useValidationLimits();
   const form = useForm<VerifyOtpInput>({
-    resolver: zodResolver(useMemo(() => makeVerifyOtpSchema(t), [t])),
+    resolver: zodResolver(useMemo(() => makeVerifyOtpSchema(t, limits), [t, limits])),
     defaultValues: { otp: "" },
   });
 
@@ -89,14 +91,16 @@ export function VerifyEmailForm({ email }: { email: string }) {
                 render={({ field }) => (
                   <FormItem className="flex flex-col items-center">
                     <FormControl>
-                      <InputOTP maxLength={6} value={field.value} onChange={field.onChange}>
+                      <InputOTP
+                        maxLength={limits.otp.length}
+                        value={field.value}
+                        onChange={field.onChange}
+                      >
                         <InputOTPGroup>
-                          <InputOTPSlot index={0} />
-                          <InputOTPSlot index={1} />
-                          <InputOTPSlot index={2} />
-                          <InputOTPSlot index={3} />
-                          <InputOTPSlot index={4} />
-                          <InputOTPSlot index={5} />
+                          {Array.from({ length: limits.otp.length }, (_, i) => (
+                            // biome-ignore lint/suspicious/noArrayIndexKey: vị trí slot chính là identity — list tĩnh, không reorder
+                            <InputOTPSlot key={i} index={i} />
+                          ))}
                         </InputOTPGroup>
                       </InputOTP>
                     </FormControl>
