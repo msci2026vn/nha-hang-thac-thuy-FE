@@ -31,15 +31,13 @@ console.log(
   `[honest-build] node v${process.versions.node} · NODE_OPTIONS="${nodeOptions}" · turbo run build --force`,
 );
 
-const result = spawnSync("pnpm", ["exec", "turbo", "run", "build", "--force"], {
+const result = spawnSync(process.execPath, ["scripts/run-turbo.mjs", "run", "build", "--force"], {
   stdio: "inherit",
   env: { ...process.env, NODE_OPTIONS: nodeOptions },
-  // pnpm is a .cmd shim on Windows — needs a shell to resolve.
-  shell: process.platform === "win32",
 });
 
 if (result.error) {
-  console.error("[honest-build] failed to spawn pnpm/turbo:", result.error);
+  console.error("[honest-build] failed to spawn the Corepack-pinned Turbo runner:", result.error);
   process.exit(1);
 }
 process.exit(result.status ?? 1);

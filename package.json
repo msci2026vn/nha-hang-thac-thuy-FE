@@ -8,22 +8,32 @@
     "node": ">=20.19.0"
   },
   "scripts": {
-    "dev": "turbo run dev",
-    "dev:web": "turbo run dev --filter=@repo/web",
-    "dev:carbon": "turbo run dev --filter=@repo/carbon",
+    "dev": "node scripts/run-turbo.mjs run dev",
+    "dev:web": "node scripts/run-turbo.mjs run dev --filter=@repo/web",
+    "dev:carbon": "node scripts/run-turbo.mjs run dev --filter=@repo/carbon",
+    "dev:host": "corepack pnpm --filter @repo/web run dev -- --host 0.0.0.0",
     "build": "node scripts/honest-build.mjs",
-    "typecheck": "turbo run typecheck",
-    "test": "turbo run test",
-    "test:e2e": "turbo run test:e2e",
+    "typecheck": "node scripts/run-turbo.mjs run typecheck",
+    "test": "node scripts/run-turbo.mjs run test",
+    "test:e2e": "node scripts/run-turbo.mjs run test:e2e",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
     "guard:host-loaded": "node scripts/check-host-loaded.mjs",
     "guard:validation-parity": "node scripts/check-validation-parity.mjs",
     "guard:user-copy": "node scripts/check-user-copy.mjs",
-    "validate": "node scripts/check-host-loaded.mjs && node scripts/check-validation-parity.mjs && node scripts/check-user-copy.mjs && biome ci . && turbo run validate",
+    "validate": "node scripts/check-host-loaded.mjs && node scripts/check-validation-parity.mjs && node scripts/check-user-copy.mjs && biome ci . && node scripts/run-turbo.mjs run validate",
     "verify": "pnpm run validate && pnpm run build",
     "prepare": "lefthook install"
+  },
+  "pnpm": {
+    "overrides": {
+      "brace-expansion@>=2.0.0 <3.0.0": "2.1.4",
+      "brace-expansion@>=4.0.0 <6.0.0": "5.0.9",
+      "fast-uri": "3.1.5",
+      "postcss": "8.5.23",
+      "undici": "7.29.0"
+    }
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.0",

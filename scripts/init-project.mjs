@@ -186,12 +186,16 @@ if (!flags.has("--no-git")) {
 // ------------------------------------------------------------- 6. pnpm install + format
 if (!flags.has("--no-install")) {
   console.log("📦 pnpm install…");
-  const r = spawnSync("pnpm", ["install"], { cwd: ROOT, stdio: "inherit", shell: true });
+  const r = spawnSync("corepack", ["pnpm", "install"], {
+    cwd: ROOT,
+    stdio: "inherit",
+    shell: process.platform === "win32",
+  });
   if (r.status !== 0) console.error("⚠️  pnpm install lỗi — chạy lại tay.");
   else {
     // JSON.stringify format khác biome → format lại cho `pnpm validate` xanh.
     console.log("🎨 biome format (chuẩn hoá file đã sửa)…");
-    spawnSync("pnpm", ["exec", "biome", "check", "--write", "."], {
+    spawnSync("corepack", ["pnpm", "exec", "biome", "check", "--write", "."], {
       cwd: ROOT,
       stdio: "ignore",
       shell: true,

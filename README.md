@@ -84,20 +84,46 @@ shadcn/ui · React Hook Form + Zod · Better Auth client (session cookie) ·
 Biome · Vitest + RTL · **Playwright (E2E)** · **GitHub Actions CI**.
 
 ## Yêu cầu
-- Node ≥ 20.19 (Vite 8). Dùng Node ≥ 22.13 nếu muốn pnpm 10+.
-- pnpm 9 (`packageManager` đã pin 9.15.9).
+- Node ≥ 20.19 (Vite 8).
+- Corepack; pnpm được khóa ở 9.15.9 qua `packageManager`, không cài global bằng npm.
 
-## Bắt đầu
+## Fresh clone — local development
+
 ```bash
-pnpm install
-cp .env.example .env      # chỉnh VITE_API_URL nếu BE không ở localhost:3000
-pnpm dev                  # http://localhost:5173
+git clone https://github.com/msci2026vn/mau-demo-fe-vite.git
+cd mau-demo-fe-vite
+./scripts/setup-local.sh
+corepack pnpm dev:web
 ```
+
+Setup kiểm tra Node/Corepack, tạo `apps/{web,carbon}/.env.local` từ đúng file mẫu nếu chưa có và
+chạy frozen install; file env hiện hữu không bị ghi đè. Web mở tại `http://localhost:5173`, backend
+mặc định tại `http://localhost:3000`. Sửa `VITE_API_URL` trong `apps/web/.env.local` nếu BE dùng cổng
+khác. Không commit file env thật.
+
+Nếu làm thủ công: `corepack enable`, copy từng `apps/<app>/.env.example` vào `.env.local`, rồi chạy
+`corepack pnpm install --frozen-lockfile`. Khi máy không cho ghi Corepack shim hệ thống, tiếp tục dùng
+tiền tố `corepack pnpm`; không cần quyền admin và không cần `npm install -g pnpm`.
+
+WSL/LAN dùng `corepack pnpm dev:host`. Muốn đổi host/cổng:
+
+Trong WSL, cài Node/Corepack bên trong distro; không gọi binary Node của Windows qua `/mnt/c`.
+
+```bash
+VITE_HOST=0.0.0.0 VITE_PORT=5175 ./scripts/dev-local.sh
+curl -I http://localhost:5175
+```
+
+Giữ terminal dev đang chạy; `Ctrl+C` sẽ dừng server. Dòng `dependencies optimized` của Vite là trạng
+thái hoàn tất tối ưu dependency, không phải bị treo. Nếu trang không mount, mở F12 Console để xem lỗi
+env/network; HTML giữ một thông báo khởi động thay vì để trang trắng.
 
 ## Lệnh
 | Lệnh | Việc |
 |---|---|
-| `pnpm dev` | Vite dev server |
+| `pnpm dev` | Chạy cả web (`:5173`) và carbon (`:5174`) qua Turbo |
+| `pnpm dev:web` | Chỉ app web |
+| `pnpm dev:host` | App web bind `0.0.0.0`, truyền `--host` thẳng xuống Vite |
 | `pnpm build` | `tsr generate` + typecheck + build production |
 | `pnpm preview` | Xem bản build |
 | `pnpm validate` | **typecheck + biome + boundaries** (phải exit 0) |
