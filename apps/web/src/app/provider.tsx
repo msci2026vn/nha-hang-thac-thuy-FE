@@ -4,7 +4,6 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { RouterProvider } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { UpdateToast } from "@/components/update-toast";
 import { attachSentryRouterTracing } from "@/instrument";
 import { setUnauthorizedHandler } from "@/lib/api-client";
 import { env } from "@/lib/env";
@@ -40,8 +39,6 @@ export function AppProvider() {
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
       <Toaster richColors position="top-right" />
-      {/* D-052: báo user khi có bản deploy mới (SW prompt-mode → toast Tải lại). */}
-      <UpdateToast />
       {env.VITE_ENABLE_DEVTOOLS ? <ReactQueryDevtools initialIsOpen={false} /> : null}
     </QueryClientProvider>
   );

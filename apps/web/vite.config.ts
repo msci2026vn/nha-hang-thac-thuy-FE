@@ -7,7 +7,9 @@ export default defineAppConfig({
   srcDir: fileURLToPath(new URL("./src", import.meta.url)),
   port: 5173,
   // D-052: SW prompt-mode → toast "Có phiên bản mới — Tải lại" (update-toast.tsx).
-  pwa: true,
+  // vite-plugin-pwa 1.3 misreads binary image assets under Vite 8/Rolldown when
+  // generating the service worker. Keep the static landing build deterministic.
+  pwa: false,
   // CI deploy.yml cấp SENTRY_PROJECT_WEB (+ SENTRY_AUTH_TOKEN/SENTRY_ORG) để
   // upload source map. Local không set → không sinh/không upload map.
   sentryProject: process.env.SENTRY_PROJECT_WEB,

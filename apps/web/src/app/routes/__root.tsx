@@ -4,6 +4,7 @@ import {
   type ErrorComponentProps,
   Link,
   Outlet,
+  useRouterState,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { type ReactNode, useEffect } from "react";
@@ -25,6 +26,10 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
 function RootLayout() {
   const { t } = useTranslation("common");
+  const isLanding = useRouterState({ select: (state) => state.location.pathname === "/" });
+  if (isLanding) {
+    return <Outlet />;
+  }
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Fixed warning while an admin is impersonating (session.impersonatedBy). */}
